@@ -2,14 +2,12 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 
-/** Lightweight wordmark (replaces the 450 KB PNG logo). */
+/** Calligraphy mark (cropped, transparent, ~13 KB version of nodum.png) + wordmark. */
 function BrandLogo({ to = "/shop/home", className, compact = false }) {
   const { t } = useT();
   return (
     <Link to={to} className={cn("flex items-center gap-2.5", className)} aria-label={`${t("common.store")} — ${t("nav.home")}`}>
-      <span className="grid h-10 w-10 place-items-center rounded-[0.9rem] bg-primary bg-brand-button font-heading text-xl font-bold text-primary-foreground shadow-clay-primary">
-        N
-      </span>
+      <img src="/nodum-mark.png" alt="" width={334} height={190} className="h-10 w-auto shrink-0 select-none" draggable={false} />
       {!compact && (
         <span className="flex flex-col leading-none">
           <span className="font-heading text-lg font-bold tracking-tight">Nodum</span>
