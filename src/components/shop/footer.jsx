@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { HeartHandshake, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { ArrowUp, HeartHandshake, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { getSocialIcon } from "@/components/common/social-icons";
 import BrandLogo from "./brand-logo";
 import Reveal from "@/components/common/reveal";
@@ -93,6 +93,15 @@ function ShopFooter() {
           <div className="flex items-center gap-2">
             <LanguageToggle className="h-9 min-w-9" />
             <ThemeToggle className="h-9 w-9" />
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+              aria-label={t("footer.backToTop")}
+              title={t("footer.backToTop")}
+              className="group grid h-9 w-9 place-items-center rounded-2xl bg-primary bg-brand-button text-primary-foreground shadow-clay-primary transition hover:-translate-y-0.5 active:shadow-clay-pressed"
+            >
+              <ArrowUp className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
+            </button>
           </div>
         </div>
       </div>

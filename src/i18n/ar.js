@@ -191,6 +191,7 @@ const ar = {
     checkout: "إتمام الطلب",
     createAccount: "إنشاء حساب",
     rights: "© {year} نودم جاليري. جميع الحقوق محفوظة.",
+    backToTop: "العودة للأعلى",
   },
   checkout: {
     secure: "دفع آمن",

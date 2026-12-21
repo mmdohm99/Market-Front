@@ -191,6 +191,7 @@ const en = {
     checkout: "Checkout",
     createAccount: "Create an account",
     rights: "© {year} Nodum Gallery. All rights reserved.",
+    backToTop: "Back to top",
   },
   checkout: {
     secure: "Secure checkout",
