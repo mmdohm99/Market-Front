@@ -1,46 +1,49 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f2f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#140f12" media="(prefers-color-scheme: dark)" />
+    <meta name="format-detection" content="telephone=no" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="theme-color" content="#d94d8a" />
-  <meta name="format-detection" content="telephone=no" />
+    <title>Nodum Gallery | Handpicked Fashion &amp; Lifestyle</title>
+    <meta name="description" content="Discover handpicked fashion, accessories and lifestyle pieces at Nodum Gallery. Cash on delivery across Egypt." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nodum Gallery" />
+    <meta property="og:title" content="Nodum Gallery | Handpicked Fashion &amp; Lifestyle" />
+    <meta property="og:description" content="Discover handpicked fashion, accessories and lifestyle pieces at Nodum Gallery." />
+    <meta name="twitter:card" content="summary_large_image" />
 
-  <title>Nodum Gallary | Online Store for Fashion &amp; Lifestyle</title>
-  <meta name="description"
-    content="Shop the latest fashion, footwear, and accessories. Free shipping on orders. Browse Men, Women, Kids &amp; more." />
-  <meta name="keywords" content="ecommerce, online shopping, fashion, footwear, accessories, men, women, kids" />
-  <meta name="author" content="Nodum Gallary" />
+    <link rel="icon" href="/nodum.ico" />
+    <link rel="apple-touch-icon" href="/nodum.jpg" />
 
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Nodum Gallary" />
-  <meta property="og:title" content="Nodum Gallary| Online Store for Fashion &amp; Lifestyle" />
-  <meta property="og:description"
-    content="Shop the latest fashion, footwear, and accessories. Free shipping on orders. Browse Men, Women, Kids &amp; more." />
-  <meta property="og:locale" content="en_US" />
-
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Nodum Gallary | Online Store for Fashion &amp; Lifestyle" />
-  <meta name="twitter:description"
-    content="Shop the latest fashion, footwear, and accessories. Free shipping on orders. Browse Men, Women, Kids &amp; more." />
-
-  <link rel="icon" type="image/svg+xml" href="public/nodum.ico" />
-  <link rel="apple-touch-icon" href="public/nodum.ico" />
-  <!-- Theme fonts: change in theme.css + here when switching fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap"
-    rel="stylesheet" />
-</head>
-
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
-
+    <!-- Warm up connections the first paint needs -->
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    <link rel="preconnect" href="https://nagwaback.onrender.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..800,100&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Apply the saved theme before first paint to avoid a light/dark flash.
+      try {
+        var saved = localStorage.getItem("market-dark-mode");
+        if (saved === "true" || (saved === null && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+        // Same for language: set lang/dir before paint so Arabic never flashes LTR.
+        var urlLang = new URLSearchParams(location.search).get("lang");
+        var lang = (urlLang === "ar" || urlLang === "en" ? urlLang : null) || localStorage.getItem("nodum-lang") || ((navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "ar" : "en");
+        document.documentElement.lang = lang === "ar" ? "ar" : "en";
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

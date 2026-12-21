@@ -1,204 +1,232 @@
-import ProductFilter from "@/components/shopping-view/filter";
-import ShoppingProductTile from "@/components/shopping-view/product-tile";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useToast } from "@/components/ui/use-toast";
-import { sortOptions } from "@/config";
-import { addToCart, fetchCartItems } from "@/store/shop/cart-slice";
-import {
-  fetchAllFilteredProducts,
-} from "@/store/shop/products-slice";
-import { getActiveCategories } from "@/store/admin/category-slice";
-import { getActiveBrands } from "@/store/admin/brand-slice";
-import { ArrowUpDownIcon } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { SearchX, SlidersHorizontal, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ProductGrid } from "@/components/shop/product-card";
+import FilterPanel from "@/components/shop/filter-panel";
+import EmptyState from "@/components/common/empty-state";
+import { useQuery } from "@/hooks/use-query";
+import { SORT_OPTIONS } from "@/lib/constants";
+import Seo, { breadcrumbSchema } from "@/components/seo/Seo";
+import { absoluteUrl } from "@/lib/seo-config";
+import { useT } from "@/i18n";
 
-function parseFiltersFromSearchParams(searchParams) {
-  const filters = {};
-  const category = searchParams.get("category");
-  const brand = searchParams.get("brand");
-
-  if (category) {
-    filters.category = category.split(",");
-  }
-  if (brand) {
-    filters.brand = brand.split(",");
-  }
-
-  return filters;
-}
-
-function createSearchParamsHelper(filterParams) {
-  const queryParams = [];
-
-  for (const [key, value] of Object.entries(filterParams)) {
-    if (Array.isArray(value) && value.length > 0) {
-      const paramValue = value.join(",");
-      queryParams.push(`${key}=${encodeURIComponent(paramValue)}`);
-    }
-  }
-
-  return queryParams.join("&");
-}
+const PAGE_SIZE = 24;
+const FILTER_KEYS = ["category", "brand", "keyword", "sortBy", "minPrice", "maxPrice", "inStock"];
 
 function ShoppingListing() {
-  const dispatch = useDispatch();
-  const { productList, isLoading } = useSelector(
-    (state) => state.shopProducts,
-  );
-  const { cartItems } = useSelector((state) => state.shopCart);
-  const { user } = useSelector((state) => state.auth);
   const [searchParams, setSearchParams] = useSearchParams();
-  const [filters, setFilters] = useState(() =>
-    parseFiltersFromSearchParams(searchParams),
-  );
-  const [sort, setSort] = useState("price-lowtohigh");
-  const { toast } = useToast();
+  const { categories, brands } = useSelector((state) => state.storefront);
+  const { t } = useT();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [items, setItems] = useState([]);
 
-  function handleSort(value) {
-    setSort(value);
-  }
-
-  function handleFilter(getSectionId, getCurrentOption) {
-    let cpyFilters = { ...filters };
-    const indexOfCurrentSection = Object.keys(cpyFilters).indexOf(getSectionId);
-
-    if (indexOfCurrentSection === -1) {
-      cpyFilters = {
-        ...cpyFilters,
-        [getSectionId]: [getCurrentOption],
-      };
-    } else {
-      const indexOfCurrentOption =
-        cpyFilters[getSectionId].indexOf(getCurrentOption);
-
-      if (indexOfCurrentOption === -1)
-        cpyFilters[getSectionId].push(getCurrentOption);
-      else cpyFilters[getSectionId].splice(indexOfCurrentOption, 1);
+  const filters = useMemo(() => {
+    const result = {};
+    for (const key of FILTER_KEYS) {
+      const value = searchParams.get(key);
+      if (value) result[key] = value;
     }
-
-    const queryString = createSearchParamsHelper(cpyFilters);
-    setSearchParams(
-      queryString ? new URLSearchParams(queryString) : new URLSearchParams(),
-    );
-  }
-
-  function handleAddtoCart(getCurrentProductId, getTotalStock) {
-    let getCartItems = cartItems.items || [];
-
-    if (getCartItems.length) {
-      const indexOfCurrentItem = getCartItems.findIndex(
-        (item) => item.productId === getCurrentProductId,
-      );
-      if (indexOfCurrentItem > -1) {
-        const getQuantity = getCartItems[indexOfCurrentItem].quantity;
-        if (getQuantity + 1 > getTotalStock) {
-          toast({
-            title: `Only ${getQuantity} quantity can be added for this item`,
-            variant: "destructive",
-          });
-
-          return;
-        }
-      }
-    }
-
-    dispatch(
-      addToCart({
-        userId: user?.id,
-        productId: getCurrentProductId,
-        quantity: 1,
-        product: productList.find(
-          (item) =>
-            item._id === getCurrentProductId || item.id === getCurrentProductId,
-        ),
-      }),
-    ).then((data) => {
-      if (data?.payload?.success) {
-        dispatch(fetchCartItems(user?.id));
-        toast({
-          title: "Product is added to cart",
-        });
-      }
-    });
-  }
-
-  useEffect(() => {
-    dispatch(getActiveCategories());
-    dispatch(getActiveBrands());
-  }, [dispatch]);
-
-  useEffect(() => {
-    setFilters(parseFiltersFromSearchParams(searchParams));
+    if (!result.sortBy) result.sortBy = "newest";
+    return result;
   }, [searchParams]);
+  const filterKey = JSON.stringify(filters);
+
+  // New filters → start again from page 1.
+  useEffect(() => {
+    setPage(1);
+    setItems([]);
+    window.scrollTo({ top: 0 });
+  }, [filterKey]);
+
+  const { data, isLoading, isFetching, error } = useQuery("/shop/products/get", {
+    params: { ...filters, page, limit: PAGE_SIZE },
+    keepPreviousData: false,
+  });
 
   useEffect(() => {
-    dispatch(
-      fetchAllFilteredProducts({ filterParams: filters, sortParams: sort }),
-    );
-  }, [dispatch, sort, filters]);
+    if (!data?.data) return;
+    setItems((prev) => (page === 1 ? data.data : [...prev, ...data.data.filter((p) => !prev.some((x) => x._id === p._id))]));
+  }, [data, page]);
+
+  const pagination = data?.pagination;
+  const keyword = filters.keyword;
+
+  const title = useMemo(() => {
+    if (keyword) return t("listing.resultsFor", { keyword });
+    const slugs = (filters.category || "").split(",").filter(Boolean);
+    if (slugs.length === 1) return categories.find((c) => c.slug === slugs[0])?.name || t("nav.shop");
+    const brandSlugs = (filters.brand || "").split(",").filter(Boolean);
+    if (brandSlugs.length === 1 && !slugs.length) return brands.find((b) => b.slug === brandSlugs[0])?.name || t("nav.shop");
+    return filters.sortBy === "bestselling" ? t("nav.bestSellers") : t("listing.allProducts");
+  }, [keyword, filters, categories, brands, t]);
+
+  // SEO: one category/brand = its own indexable page; searches and other filter mixes are noindex.
+  const seo = useMemo(() => {
+    const catSlugs = (filters.category || "").split(",").filter(Boolean);
+    const brandSlugs = (filters.brand || "").split(",").filter(Boolean);
+    const extraFilters = ["minPrice", "maxPrice", "inStock"].some((k) => filters[k]) || (filters.sortBy && filters.sortBy !== "bestselling");
+    if (keyword) return { title: t("seo.search.title", { keyword }), description: t("seo.search.description", { keyword }), noindex: true };
+    const single = catSlugs.length === 1 && !brandSlugs.length
+      ? categories.find((c) => c.slug === catSlugs[0])
+      : brandSlugs.length === 1 && !catSlugs.length
+        ? brands.find((b) => b.slug === brandSlugs[0])
+        : null;
+    const noindex = extraFilters || catSlugs.length + brandSlugs.length > 1;
+    if (single) {
+      return {
+        title: t("seo.category.title", { name: single.name }),
+        description: single.description || t("seo.category.description", { name: single.name }),
+        image: single.image || single.logo,
+        noindex,
+        crumb: { name: single.name, path: `/shop/listing?${catSlugs.length ? "category" : "brand"}=${single.slug}` },
+      };
+    }
+    return { title: title === t("listing.allProducts") ? t("seo.listing.title") : title, description: t("seo.listing.description"), noindex };
+  }, [filters, keyword, categories, brands, title, t]);
+
+  const itemListSchema = useMemo(
+    () =>
+      items.length
+        ? {
+            "@type": "ItemList",
+            itemListElement: items.slice(0, 24).map((p, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              url: absoluteUrl(`/shop/product/${p._id}`),
+              name: p.title,
+            })),
+          }
+        : null,
+    [items],
+  );
+
+  const setParam = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, { replace: true });
+  };
+
+  const activeChips = [
+    ...(filters.category || "").split(",").filter(Boolean).map((slug) => ({ key: "category", slug, label: categories.find((c) => c.slug === slug)?.name || slug })),
+    ...(filters.brand || "").split(",").filter(Boolean).map((slug) => ({ key: "brand", slug, label: brands.find((b) => b.slug === slug)?.name || slug })),
+  ];
+
+  const removeChip = ({ key, slug }) => {
+    const rest = (filters[key] || "").split(",").filter((s) => s && s !== slug);
+    setParam(key, rest.join(","));
+  };
+
+  const showSkeleton = isLoading && items.length === 0;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 p-4 md:p-6">
-      <ProductFilter filters={filters} handleFilter={handleFilter} />
-      <div className="bg-background w-full rounded-lg shadow-sm">
-        <div className="p-4 border-b flex items-center justify-between">
-          <h2 className="text-lg font-extrabold">All Products</h2>
-          <div className="flex items-center gap-3">
-            <span className="text-muted-foreground">
-              {isLoading ? "..." : productList?.length} Products
-            </span>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center gap-1"
-                >
-                  <ArrowUpDownIcon className="h-4 w-4" />
-                  <span>Sort by</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-[200px]">
-                <DropdownMenuRadioGroup value={sort} onValueChange={handleSort}>
-                  {sortOptions.map((sortItem) => (
-                    <DropdownMenuRadioItem
-                      value={sortItem.id}
-                      key={sortItem.id}
-                    >
-                      {sortItem.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+    <div className="container-page pt-8">
+      <Seo
+        title={seo.title}
+        description={seo.description}
+        image={seo.image}
+        noindex={seo.noindex}
+        jsonLd={[
+          breadcrumbSchema([
+            { name: t("nav.home"), path: "/shop/home" },
+            { name: t("nav.shop"), path: "/shop/listing" },
+            ...(seo.crumb ? [seo.crumb] : []),
+          ]),
+          seo.noindex ? null : itemListSchema,
+        ]}
+      />
+      <div className="clay mb-8 flex flex-col gap-5 p-6 sm:p-8 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">{t("common.store")}</p>
+          <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">{title}</h1>
+          <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
+            {pagination ? t("listing.pieces", { count: pagination.total }) : t("listing.loading")}
+          </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4">
-          {isLoading
-            ? Array.from({ length: 8 }).map((_, index) => (
-                <Skeleton key={index} className="h-[380px] w-full rounded-lg" />
-              ))
-            : productList && productList.length > 0
-              ? productList.map((productItem) => (
-                  <ShoppingProductTile
-                    key={productItem.id || productItem._id}
-                    product={productItem}
-                    handleAddtoCart={handleAddtoCart}
-                  />
-                ))
-              : null}
+        <div className="flex gap-2">
+          <Button variant="outline" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
+            <SlidersHorizontal /> {t("listing.filters")}
+          </Button>
+          <Select value={filters.sortBy} onValueChange={(value) => setParam("sortBy", value)}>
+            <SelectTrigger className="w-52" aria-label={t("listing.sort")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {SORT_OPTIONS.map((id) => (
+                <SelectItem key={id} value={id}>{t(`sort.${id}`)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
+
+      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+        <aside className="hidden lg:block">
+          <div className="clay sticky top-28 p-6">
+            <FilterPanel searchParams={searchParams} setSearchParams={setSearchParams} />
+          </div>
+        </aside>
+
+        <section aria-label={t("listing.products")}>
+          {(activeChips.length > 0 || keyword) && (
+            <div className="mb-5 flex flex-wrap gap-2">
+              {keyword && (
+                <button type="button" onClick={() => setParam("keyword", "")} className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground shadow-clay-sm">
+                  “{keyword}” <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+              {activeChips.map((chip) => (
+                <button key={`${chip.key}-${chip.slug}`} type="button" onClick={() => removeChip(chip)} className="inline-flex items-center gap-1.5 rounded-full bg-tint-pink px-3 py-1.5 text-sm font-medium shadow-clay-sm">
+                  {chip.label} <X className="h-3.5 w-3.5" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {error && items.length === 0 ? (
+            <EmptyState icon={SearchX} tone="red" title={t("listing.couldntLoad")} description={error} />
+          ) : !showSkeleton && items.length === 0 && !isFetching ? (
+            <EmptyState
+              icon={SearchX}
+              title={t("listing.nothing")}
+              description={t("listing.nothingText")}
+              action={<Button onClick={() => setSearchParams({}, { replace: true })}>{t("listing.clearAll")}</Button>}
+            />
+          ) : (
+            <div className={isFetching && page === 1 && items.length ? "opacity-60 transition-opacity" : "transition-opacity"}>
+              <ProductGrid products={items} isLoading={showSkeleton} className="md:grid-cols-2 xl:grid-cols-3" />
+            </div>
+          )}
+
+          {pagination?.hasMore && (
+            <div className="mt-10 flex flex-col items-center gap-2">
+              <Button variant="outline" size="lg" loading={isFetching} onClick={() => setPage((p) => p + 1)}>
+                {t("listing.loadMore")}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                {t("listing.showing", { shown: items.length, total: pagination.total })}
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <SheetContent side="bottom" className="overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>{t("listing.filters")}</SheetTitle>
+          </SheetHeader>
+          <FilterPanel searchParams={searchParams} setSearchParams={setSearchParams} />
+          <Button size="lg" onClick={() => setFiltersOpen(false)}>
+            {t("listing.showResults", { count: pagination?.total ?? "" })}
+          </Button>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

@@ -8,10 +8,16 @@
   * {
     @apply border-border;
   }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
   body {
     @apply min-h-screen bg-background text-foreground antialiased;
     font-family: var(--font-body);
+    font-feature-settings: "ss01", "cv11";
   }
+  /* Soft pastel blobs behind everything: the clay "studio" backdrop */
   body::before {
     content: "";
     position: fixed;
@@ -19,97 +25,126 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(
-        ellipse 90% 60% at 10% -5%,
-        hsl(var(--primary) / 0.16),
-        transparent 52%
-      ),
-      radial-gradient(
-        ellipse 80% 55% at 92% 5%,
-        hsl(var(--accent) / 0.13),
-        transparent 50%
-      ),
-      radial-gradient(
-        ellipse 70% 50% at 50% 108%,
-        hsl(var(--secondary) / 0.11),
-        transparent 48%
-      ),
+      radial-gradient(40rem 30rem at 0% 0%, hsl(var(--tint-pink) / 0.9), transparent 60%),
+      radial-gradient(36rem 28rem at 100% 10%, hsl(var(--tint-peach) / 0.9), transparent 60%),
+      radial-gradient(30rem 24rem at 50% 110%, hsl(var(--tint-lilac) / 0.6), transparent 60%),
       hsl(var(--background));
   }
-  html.dark body::before {
+  .dark body::before {
     background:
-      radial-gradient(
-        ellipse 85% 50% at 12% -5%,
-        hsl(var(--primary) / 0.22),
-        transparent 52%
-      ),
-      radial-gradient(
-        ellipse 75% 48% at 88% 8%,
-        hsl(var(--accent) / 0.15),
-        transparent 50%
-      ),
-      radial-gradient(
-        ellipse 65% 45% at 48% 102%,
-        hsl(var(--secondary) / 0.12),
-        transparent 48%
-      ),
+      radial-gradient(40rem 30rem at 0% 0%, hsl(335 45% 16% / 0.7), transparent 60%),
+      radial-gradient(36rem 28rem at 100% 10%, hsl(15 45% 14% / 0.6), transparent 60%),
       hsl(var(--background));
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1, h2, h3, h4 {
     font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+  }
+  /* Arabic: Cairo everywhere (Fraunces has no Arabic glyphs), no Latin letter-spacing */
+  html[lang="ar"] {
+    --font-body: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-heading: "Cairo", "Fraunces", serif;
+  }
+  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] h4,
+  html[lang="ar"] .font-heading {
+    letter-spacing: 0;
+    font-weight: 800;
+  }
+  html[lang="ar"] .tracking-wide, html[lang="ar"] .tracking-wider, html[lang="ar"] .tracking-widest {
+    letter-spacing: 0;
+  }
+  /* Arrows / chevrons that mean "forward" flip in RTL */
+  [dir="rtl"] .rtl-flip {
+    transform: scaleX(-1);
+  }
+  /* Keep phone numbers, prices and codes left-to-right inside Arabic text */
+  .ltr-nums {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
   }
 }
 
 @layer components {
-  .glass-panel {
-    @apply border bg-card/50 backdrop-blur-2xl backdrop-saturate-150;
-    border-color: hsl(var(--border) / 0.45);
-    box-shadow:
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.12),
-      0 4px 26px -6px hsl(0 0% 0% / 0.18);
+  /* Signature gradients (defined in theme.css) */
+  .bg-brand {
+    background-image: var(--gradient-brand);
   }
-  html.dark .glass-panel {
-    @apply bg-card/80;
-    border-color: hsl(var(--border) / 0.55);
-    box-shadow:
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.1),
-      0 8px 38px -8px hsl(0 0% 0% / 0.55);
+  .bg-brand-button {
+    background-image: var(--gradient-button);
+    background-size: 140% 100%;
+    background-position: 0% 50%;
+    transition: background-position 0.5s ease;
   }
-  .glass-input {
-    @apply border bg-background/35 backdrop-blur-lg backdrop-saturate-150;
-    border-color: hsl(var(--border) / 0.45);
+  .bg-brand-button:hover {
+    background-position: 100% 50%;
   }
-  html.dark .glass-input {
-    @apply bg-background/25;
-    border-color: hsl(var(--border) / 0.3);
+  /* Raised clay surface — cards, panels, tiles */
+  .clay {
+    @apply rounded-clay bg-card text-card-foreground;
+    box-shadow: var(--shadow-clay);
   }
-  .glass-header {
-    @apply border bg-background/45 backdrop-blur-2xl backdrop-saturate-150;
-    border-color: hsl(var(--border) / 0.4);
-    box-shadow:
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.1),
-      0 1px 0 0 hsl(var(--border) / 0.35);
+  .clay-sm {
+    @apply rounded-2xl bg-card;
+    box-shadow: var(--shadow-clay-sm);
   }
-  html.dark .glass-header {
-    @apply bg-background/35;
-    border-color: hsl(var(--border) / 0.25);
-    box-shadow:
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.05),
-      0 1px 0 0 hsl(var(--border) / 0.28);
+  /* Pressed-in clay — inputs, wells, tracks */
+  .clay-inset {
+    @apply rounded-2xl bg-input;
+    box-shadow: var(--shadow-clay-inset);
   }
-  .glass-overlay {
-    @apply border backdrop-blur-2xl backdrop-saturate-150;
-    border-color: hsl(var(--border) / 0.4);
-    box-shadow:
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.1),
-      0 6px 28px -8px hsl(0 0% 0% / 0.22);
-    background-color: hsl(var(--popover) / 0.72);
+  .clay-interactive {
+    @apply transition-[transform,box-shadow] duration-300 ease-out;
   }
-  html.dark .glass-overlay {
-    border-color: hsl(var(--border) / 0.28);
-    background-color: hsl(var(--popover) / 0.58);
-    box-shadow:
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.06),
-      0 10px 38px -10px hsl(0 0% 0% / 0.52);
+  .clay-interactive:hover {
+    transform: translateY(-3px);
+  }
+  .clay-interactive:active {
+    transform: translateY(1px) scale(0.99);
+    box-shadow: var(--shadow-clay-pressed);
+  }
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-text);
+  }
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+/* Scroll-reveal (see components/common/reveal.jsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

@@ -1,63 +1,33 @@
 import { Navigate, useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
 
-function CheckAuth({ isAuthenticated, user, children }) {
+/**
+ * Route guard.
+ *  - "admin": admins only (others → login or /unauth-page)
+ *  - "user":  signed-in shoppers only (account pages)
+ *  - "guest": signed-out only (login/register)
+ *  - "shop":  anyone (admins too, so "View store" shows the real storefront)
+ */
+function CheckAuth({ require: mode, children }) {
   const location = useLocation();
+  const { isAuthenticated, user } = useSelector((state) => state.auth);
+  const isAdmin = user?.role === "admin";
+  const home = isAdmin ? "/admin/dashboard" : "/shop/home";
 
-  const isAuthRoute =
-    location.pathname.includes("/login") ||
-    location.pathname.includes("/register");
-  const isAdminRoute = location.pathname.includes("/admin");
-  const isShopRoute = location.pathname.includes("/shop");
-  const isProtectedShopRoute =
-    location.pathname.includes("/shop/account") ||
-    location.pathname.includes("/shop/paymob-return") ||
-    location.pathname.includes("/shop/payment-success");
-
-  if (location.pathname === "/") {
-    if (isAuthenticated && user?.role === "admin") {
-      return <Navigate to="/admin/dashboard" />;
-    }
-    return <Navigate to="/shop/home" />;
+  if (mode === "guest" && isAuthenticated) {
+    return <Navigate to={location.state?.from || home} replace />;
   }
-
-  if (!isAuthenticated && (isProtectedShopRoute || isAdminRoute)) {
-    return (
-      <Navigate to="/auth/login" state={{ from: location.pathname }} replace />
-    );
+  if ((mode === "admin" || mode === "user") && !isAuthenticated) {
+    return <Navigate to="/auth/login" state={{ from: location.pathname + location.search }} replace />;
   }
-
-  if (
-    isAuthenticated &&
-    (location.pathname.includes("/login") ||
-      location.pathname.includes("/register"))
-  ) {
-    if (user?.role === "admin") {
-      return <Navigate to="/admin/dashboard" />;
-    }
-    return <Navigate to="/shop/home" />;
+  if (mode === "admin" && !isAdmin) {
+    return <Navigate to="/unauth-page" replace />;
   }
-
-  if (
-    isAuthenticated &&
-    user?.role !== "admin" &&
-    location.pathname.includes("admin")
-  ) {
-    return <Navigate to="/unauth-page" />;
+  // Admins have no shopper account page; send them back to their dashboard.
+  if (mode === "user" && isAdmin) {
+    return <Navigate to="/admin/dashboard" replace />;
   }
-
-  if (
-    isAuthenticated &&
-    user?.role === "admin" &&
-    location.pathname.includes("shop")
-  ) {
-    return <Navigate to="/admin/dashboard" />;
-  }
-
-  if (!isAuthenticated && !isShopRoute && !isAuthRoute) {
-    return <Navigate to="/shop/home" />;
-  }
-
-  return <>{children}</>;
+  return children;
 }
 
 export default CheckAuth;

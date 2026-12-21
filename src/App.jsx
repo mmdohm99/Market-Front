@@ -1,128 +1,114 @@
-import { Route, Routes, Outlet } from "react-router-dom";
-import Seo from "./components/seo/Seo";
-import AuthLayout from "./components/auth/layout";
-import AuthLogin from "./pages/auth/login";
-import AuthRegister from "./pages/auth/register";
-import AdminLayout from "./components/admin-view/layout";
-import AdminDashboard from "./pages/admin-view/dashboard";
-import AdminProducts from "./pages/admin-view/products";
-import AdminOrders from "./pages/admin-view/orders";
-import AdminFeatures from "./pages/admin-view/features";
-import AdminBanners from "./pages/admin-view/banners";
-import AdminCategories from "./pages/admin-view/categories";
-import AdminBrands from "./pages/admin-view/brands";
-import ShoppingLayout from "./components/shopping-view/layout";
-import NotFound from "./pages/not-found";
-import ShoppingHome from "./pages/shopping-view/home";
-import ShoppingListing from "./pages/shopping-view/listing";
-import ShoppingCheckout from "./pages/shopping-view/checkout";
-import ShoppingAccount from "./pages/shopping-view/account";
-import CheckAuth from "./components/common/check-auth";
-import UnauthPage from "./pages/unauth-page";
+import { lazy, Suspense, useEffect } from "react";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect } from "react";
+import { RouteSeo } from "./components/seo/Seo";
+import CheckAuth from "./components/common/check-auth";
+import PageLoader from "./components/common/page-loader";
+import ErrorBoundary from "./components/common/error-boundary";
+import ShopLayout from "./components/shop/layout";
+import ShoppingHome from "./pages/shopping-view/home";
 import { checkAuth } from "./store/auth-slice";
-import {
-  fetchCartItems,
-  mergeGuestCartOnLogin,
-} from "./store/shop/cart-slice";
-import { Skeleton } from "@/components/ui/skeleton";
-import PaymobReturnPage from "./pages/shopping-view/paymob-return";
-import PaymentSuccessPage from "./pages/shopping-view/payment-success";
-import SearchProducts from "./pages/shopping-view/search";
-import ProductPage from "./pages/shopping-view/product";
+import { fetchCart, mergeGuestCart } from "./store/cart-slice";
+
+// Code-split: shoppers never download admin code, and each page loads on demand.
+const AuthLayout = lazy(() => import("./components/auth/layout"));
+const AuthLogin = lazy(() => import("./pages/auth/login"));
+const AuthRegister = lazy(() => import("./pages/auth/register"));
+const ShoppingListing = lazy(() => import("./pages/shopping-view/listing"));
+const ProductPage = lazy(() => import("./pages/shopping-view/product"));
+const ShoppingCheckout = lazy(() => import("./pages/shopping-view/checkout"));
+const ShoppingAccount = lazy(() => import("./pages/shopping-view/account"));
+const OrderSuccessPage = lazy(() => import("./pages/shopping-view/order-success"));
+const NotFound = lazy(() => import("./pages/not-found"));
+const UnauthPage = lazy(() => import("./pages/unauth-page"));
+
+const AdminLayout = lazy(() => import("./components/admin/layout"));
+const AdminDashboard = lazy(() => import("./pages/admin-view/dashboard"));
+const AdminOrders = lazy(() => import("./pages/admin-view/orders"));
+const AdminProducts = lazy(() => import("./pages/admin-view/products"));
+const AdminCustomers = lazy(() => import("./pages/admin-view/customers"));
+const AdminReviews = lazy(() => import("./pages/admin-view/reviews"));
+const AdminCoupons = lazy(() => import("./pages/admin-view/coupons"));
+const AdminCatalog = lazy(() => import("./pages/admin-view/catalog"));
+const AdminStorefront = lazy(() => import("./pages/admin-view/storefront"));
+const AdminAnalytics = lazy(() => import("./pages/admin-view/analytics"));
+
+function LegacySearchRedirect() {
+  return <Navigate to="/shop/listing" replace />;
+}
+function LegacyProductRedirect() {
+  const { productId } = useParams();
+  return <Navigate to={`/shop/product/${productId}`} replace />;
+}
 
 function App() {
-  const { user, isAuthenticated, isLoading } = useSelector(
-    (state) => state.auth,
-  );
   const dispatch = useDispatch();
+  const { user, isAuthenticated, isLoading } = useSelector((state) => state.auth);
 
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);
 
+  // Sync the cart once we know who the visitor is.
   useEffect(() => {
     if (isLoading) return;
+    if (isAuthenticated && user?.role !== "admin") dispatch(mergeGuestCart());
+    else if (!isAuthenticated) dispatch(fetchCart());
+  }, [isLoading, isAuthenticated, user?.role, dispatch]);
 
-    if (isAuthenticated && user?.id && user?.role !== "admin") {
-      dispatch(mergeGuestCartOnLogin(user.id));
-    } else if (!isAuthenticated) {
-      dispatch(fetchCartItems());
-    }
-  }, [isLoading, isAuthenticated, user?.id, user?.role, dispatch]);
+  if (isLoading) return <PageLoader />;
 
-  if (isLoading) return <Skeleton className="w-[800] h-[600px] bg-muted" />;
-
-  console.log(isLoading, user);
+  const home = user?.role === "admin" ? "/admin/dashboard" : "/shop/home";
 
   return (
-    <div className="flex min-h-screen flex-col overflow-hidden bg-transparent">
-      <Seo />
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <CheckAuth
-              isAuthenticated={isAuthenticated}
-              user={user}
-            ></CheckAuth>
-          }
-        />
-        <Route
-          path="/auth"
-          element={
-            <CheckAuth isAuthenticated={isAuthenticated} user={user}>
-              <AuthLayout />
-            </CheckAuth>
-          }
-        >
-          <Route path="login" element={<AuthLogin />} />
-          <Route path="register" element={<AuthRegister />} />
-        </Route>
-        <Route
-          path="/admin"
-          element={
-            <CheckAuth isAuthenticated={isAuthenticated} user={user}>
-              <AdminLayout />
-            </CheckAuth>
-          }
-        >
-          <Route path="dashboard" element={<AdminDashboard />} />
-          <Route path="products" element={<AdminProducts />} />
-          <Route path="orders" element={<AdminOrders />} />
-          <Route path="features" element={<AdminFeatures />} />
-          <Route path="banners" element={<AdminBanners />} />
-          <Route path="categories" element={<AdminCategories />} />
-          <Route path="brands" element={<AdminBrands />} />
-        </Route>
-        <Route
-          path="/shop"
-          element={
-            <CheckAuth isAuthenticated={isAuthenticated} user={user}>
-              <Outlet />
-            </CheckAuth>
-          }
-        >
-          <Route
-            element={
-              <ShoppingLayout />
-            }
-          >
+    <ErrorBoundary>
+      <RouteSeo />
+      <Suspense fallback={<PageLoader fullScreen={false} />}>
+        <Routes>
+          <Route path="/" element={<Navigate to={home} replace />} />
+
+          <Route path="/auth" element={<CheckAuth require="guest"><AuthLayout /></CheckAuth>}>
+            <Route index element={<Navigate to="login" replace />} />
+            <Route path="login" element={<AuthLogin />} />
+            <Route path="register" element={<AuthRegister />} />
+          </Route>
+
+          <Route path="/admin" element={<CheckAuth require="admin"><AdminLayout /></CheckAuth>}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="customers" element={<AdminCustomers />} />
+            <Route path="reviews" element={<AdminReviews />} />
+            <Route path="coupons" element={<AdminCoupons />} />
+            <Route path="catalog" element={<AdminCatalog />} />
+            <Route path="storefront" element={<AdminStorefront />} />
+            <Route path="analytics" element={<AdminAnalytics />} />
+            {/* old URLs */}
+            <Route path="banners" element={<Navigate to="/admin/catalog?tab=banners" replace />} />
+            <Route path="categories" element={<Navigate to="/admin/catalog?tab=categories" replace />} />
+            <Route path="brands" element={<Navigate to="/admin/catalog?tab=brands" replace />} />
+            <Route path="features" element={<Navigate to="/admin/storefront" replace />} />
+          </Route>
+
+          <Route path="/shop" element={<CheckAuth require="shop"><ShopLayout /></CheckAuth>}>
+            <Route index element={<Navigate to="home" replace />} />
             <Route path="home" element={<ShoppingHome />} />
             <Route path="listing" element={<ShoppingListing />} />
-            <Route path="account" element={<ShoppingAccount />} />
-            <Route path="paymob-return" element={<PaymobReturnPage />} />
-            <Route path="payment-success" element={<PaymentSuccessPage />} />
-            <Route path="search" element={<SearchProducts />} />
             <Route path="product/:productId" element={<ProductPage />} />
+            <Route path="order-success/:orderId" element={<OrderSuccessPage />} />
+            <Route path="account" element={<CheckAuth require="user"><ShoppingAccount /></CheckAuth>} />
+            <Route path="search" element={<LegacySearchRedirect />} />
+            <Route path="payment-success" element={<Navigate to="/shop/account" replace />} />
           </Route>
-          <Route path="checkout" element={<ShoppingCheckout />} />
-        </Route>
-        <Route path="/unauth-page" element={<UnauthPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </div>
+          <Route path="/shop/checkout" element={<CheckAuth require="shop"><ShoppingCheckout /></CheckAuth>} />
+          <Route path="/product/:productId" element={<LegacyProductRedirect />} />
+
+          <Route path="/unauth-page" element={<UnauthPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 

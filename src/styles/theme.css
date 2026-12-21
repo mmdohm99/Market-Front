@@ -1,75 +1,164 @@
 /**
- * THEME – Pink store palette
- * Single source of truth for colors, typography, and radii.
- *
- * Colors use HSL: "H S% L%"
- * Edit :root for light mode and .dark for dark mode.
+ * THEME — Nodum Gallery claymorphism tokens.
+ * Single source of truth for colors, shadows, radii and fonts.
+ * Colors are "H S% L%" so Tailwind can add opacity: hsl(var(--primary) / 0.5).
+ * Light values in :root, dark values in .dark.
  */
 
 :root {
-  /* Light theme – soft blush pink */
-  --background: 340 45% 98%;
-  --foreground: 330 28% 14%;
+  /* Surfaces: clean porcelain canvas with a whisper of rose, near-white clay cards */
+  --background: 340 22% 96%;
+  --foreground: 330 28% 10%;
   --card: 340 40% 99%;
-  --card-foreground: 330 28% 14%;
-  --popover: 340 40% 99%;
-  --popover-foreground: 330 28% 14%;
-  --primary: 330 68% 52%;
+  --card-foreground: 330 28% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 330 28% 10%;
+
+  /* Brand: confident rose, warmed by a coral accent */
+  --primary: 335 82% 45%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 340 38% 93%;
-  --secondary-foreground: 330 25% 20%;
-  --muted: 340 32% 94%;
-  --muted-foreground: 330 14% 42%;
-  --accent: 345 62% 58%;
-  --accent-foreground: 330 28% 14%;
-  --destructive: 0 72% 51%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 340 28% 88%;
-  --input: 340 28% 90%;
-  --ring: 330 68% 52%;
-  --radius: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-sm: 0.375rem;
-  --font-heading: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
-  --sale: 350 78% 50%;
-  --sale-foreground: 0 0% 100%;
-  --success: 150 35% 42%;
+  --secondary: 345 60% 94%;
+  --secondary-foreground: 335 55% 28%;
+  --accent: 14 92% 58%;
+  --accent-foreground: 12 70% 10%;
+  --muted: 340 18% 92%;
+  --muted-foreground: 330 9% 40%;
+
+  /* Signature gradient: rose -> raspberry -> coral ("sunset bloom") */
+  --brand-from: 330 85% 52%;
+  --brand-via: 350 88% 58%;
+  --brand-to: 18 95% 60%;
+  /* Button gradient stays deep enough for white text (>= 5:1); headings use a deeper coral end */
+  --gradient-brand: linear-gradient(120deg, hsl(var(--brand-from)) 0%, hsl(var(--brand-via)) 55%, hsl(var(--brand-to)) 100%);
+  --gradient-button: linear-gradient(120deg, hsl(330 85% 45%) 0%, hsl(345 85% 46%) 60%, hsl(358 80% 47%) 100%);
+  --gradient-text: linear-gradient(120deg, hsl(330 85% 45%) 0%, hsl(350 85% 47%) 50%, hsl(8 85% 46%) 100%);
+
+  --destructive: 0 72% 52%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 150 55% 34%;
   --success-foreground: 0 0% 100%;
-  --chart-1: 330 68% 52%;
-  --chart-2: 345 62% 58%;
-  --chart-3: 340 38% 70%;
-  --chart-4: 320 45% 55%;
-  --chart-5: 350 65% 48%;
+  --warning: 38 92% 45%;
+  --warning-foreground: 0 0% 100%;
+  --sale: 350 78% 52%;
+  --sale-foreground: 0 0% 100%;
+
+  --border: 340 16% 88%;
+  --input: 340 20% 93%;
+  --ring: 335 82% 45%;
+
+  /* Soft tints for icon chips / category tiles (calmer than before, more "editorial") */
+  --tint-pink: 340 80% 94%;
+  --tint-lilac: 280 60% 95%;
+  --tint-mint: 165 45% 92%;
+  --tint-peach: 20 95% 93%;
+  --tint-sky: 210 70% 94%;
+
+  /* Chart series (validated with the dataviz validator on --card) */
+  --series-1: #d61f6f;
+  --series-2: #5b4bd6;
+  --chart-grid: 340 12% 88%;
+
+  /* Clay shadows: soft outer drop + inner highlight + inner shade */
+  --clay-shadow-color: 335 25% 55%;
+  --clay-highlight: 0 0% 100%;
+  --shadow-clay:
+    14px 16px 32px -10px hsl(var(--clay-shadow-color) / 0.35),
+    -10px -10px 24px -8px hsl(var(--clay-highlight) / 0.9),
+    inset 3px 3px 6px hsl(var(--clay-highlight) / 0.85),
+    inset -4px -4px 10px hsl(var(--clay-shadow-color) / 0.12);
+  --shadow-clay-sm:
+    6px 8px 16px -6px hsl(var(--clay-shadow-color) / 0.35),
+    -5px -5px 12px -6px hsl(var(--clay-highlight) / 0.9),
+    inset 2px 2px 4px hsl(var(--clay-highlight) / 0.8),
+    inset -2px -2px 6px hsl(var(--clay-shadow-color) / 0.12);
+  --shadow-clay-inset:
+    inset 4px 4px 10px hsl(var(--clay-shadow-color) / 0.18),
+    inset -4px -4px 10px hsl(var(--clay-highlight) / 0.85);
+  --shadow-clay-pressed:
+    inset 3px 3px 8px hsl(var(--clay-shadow-color) / 0.3),
+    inset -3px -3px 8px hsl(var(--clay-highlight) / 0.5);
+  --shadow-clay-primary:
+    10px 12px 24px -8px hsl(var(--primary) / 0.55),
+    inset 3px 3px 6px hsl(0 0% 100% / 0.35),
+    inset -4px -4px 8px hsl(340 80% 25% / 0.25);
+
+  --radius: 1rem;
+  --radius-sm: 0.75rem;
+  --radius-lg: 1.5rem;
+  --radius-clay: 1.75rem;
+
+  --font-heading: "Fraunces", "Cairo", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", "Cairo", system-ui, sans-serif;
 }
 
 .dark {
-  --background: 330 22% 8%;
-  --foreground: 340 15% 94%;
-  --card: 330 24% 16%;
-  --card-foreground: 340 15% 94%;
-  --popover: 330 24% 17%;
-  --popover-foreground: 340 15% 94%;
-  --primary: 330 58% 64%;
-  --primary-foreground: 330 25% 8%;
-  --secondary: 330 20% 20%;
-  --secondary-foreground: 340 12% 90%;
-  --muted: 330 18% 22%;
-  --muted-foreground: 340 10% 72%;
-  --accent: 345 48% 54%;
-  --accent-foreground: 340 12% 92%;
-  --destructive: 0 62% 52%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 330 16% 32%;
-  --input: 330 16% 30%;
-  --ring: 330 58% 64%;
-  --sale: 350 72% 56%;
+  /* Ink-plum night: near-neutral so the rose glows */
+  --background: 330 14% 7%;
+  --foreground: 340 20% 95%;
+  --card: 330 12% 11%;
+  --card-foreground: 340 20% 95%;
+  --popover: 330 12% 12%;
+  --popover-foreground: 340 20% 95%;
+
+  --primary: 336 88% 64%;
+  --primary-foreground: 330 40% 8%;
+  --secondary: 338 22% 19%;
+  --secondary-foreground: 340 80% 88%;
+  --accent: 16 95% 64%;
+  --accent-foreground: 12 70% 8%;
+  --muted: 330 10% 16%;
+  --muted-foreground: 340 8% 68%;
+
+  --brand-from: 332 88% 62%;
+  --brand-via: 350 90% 64%;
+  --brand-to: 20 95% 64%;
+  --gradient-brand: linear-gradient(120deg, hsl(var(--brand-from)) 0%, hsl(var(--brand-via)) 55%, hsl(var(--brand-to)) 100%);
+  --gradient-button: var(--gradient-brand);
+  --gradient-text: var(--gradient-brand);
+
+  --destructive: 0 70% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 150 50% 50%;
+  --success-foreground: 150 60% 8%;
+  --warning: 38 92% 56%;
+  --warning-foreground: 38 60% 10%;
+  --sale: 350 80% 64%;
   --sale-foreground: 0 0% 100%;
-  --success: 150 30% 48%;
-  --success-foreground: 0 0% 100%;
-  --chart-1: 330 58% 64%;
-  --chart-2: 345 48% 54%;
-  --chart-3: 340 30% 45%;
-  --chart-4: 320 40% 50%;
-  --chart-5: 350 60% 52%;
+
+  --border: 330 10% 20%;
+  --input: 330 10% 15%;
+  --ring: 336 88% 64%;
+
+  --tint-pink: 338 35% 20%;
+  --tint-lilac: 275 25% 21%;
+  --tint-mint: 165 25% 17%;
+  --tint-peach: 18 40% 19%;
+  --tint-sky: 210 30% 19%;
+
+  --series-1: #f05a9a;
+  --series-2: #9a8cf5;
+  --chart-grid: 330 8% 22%;
+
+  --clay-shadow-color: 330 30% 2%;
+  --clay-highlight: 330 12% 24%;
+  --shadow-clay:
+    14px 16px 32px -10px hsl(var(--clay-shadow-color) / 0.75),
+    -8px -8px 22px -10px hsl(var(--clay-highlight) / 0.45),
+    inset 2px 2px 5px hsl(var(--clay-highlight) / 0.55),
+    inset -4px -4px 10px hsl(var(--clay-shadow-color) / 0.35);
+  --shadow-clay-sm:
+    6px 8px 16px -6px hsl(var(--clay-shadow-color) / 0.7),
+    -4px -4px 10px -6px hsl(var(--clay-highlight) / 0.45),
+    inset 1px 1px 3px hsl(var(--clay-highlight) / 0.55),
+    inset -2px -2px 6px hsl(var(--clay-shadow-color) / 0.35);
+  --shadow-clay-inset:
+    inset 4px 4px 10px hsl(var(--clay-shadow-color) / 0.55),
+    inset -3px -3px 8px hsl(var(--clay-highlight) / 0.35);
+  --shadow-clay-pressed:
+    inset 3px 3px 8px hsl(var(--clay-shadow-color) / 0.6),
+    inset -2px -2px 6px hsl(var(--clay-highlight) / 0.3);
+  --shadow-clay-primary:
+    10px 12px 24px -8px hsl(var(--primary) / 0.35),
+    inset 3px 3px 6px hsl(0 0% 100% / 0.3),
+    inset -4px -4px 8px hsl(340 70% 25% / 0.35);
 }

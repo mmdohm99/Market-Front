@@ -1,32 +1,40 @@
-import { createRoot } from "react-dom/client";
-import { HelmetProvider } from "react-helmet-async";
-import App from "./App.jsx";
-import "./index.css";
-import { initTheme } from "./lib/theme";
 import { useEffect } from "react";
+import { createRoot } from "react-dom/client";
 import { BrowserRouter, useLocation } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
 import { Provider } from "react-redux";
+import App from "./App.jsx";
 import store from "./store/store.js";
+import { I18nProvider } from "./i18n";
 import { Toaster } from "./components/ui/toaster.jsx";
+import VisitTracker from "./components/common/visit-tracker.jsx";
+import TopProgress from "./components/common/top-progress.jsx";
+import { initTheme } from "./lib/theme";
+import "./index.css";
 
 initTheme();
 
+// New page → start at the top (but keep position when only filters/query change).
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 15, behavior: "smooth" });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname]);
   return null;
 }
 
 createRoot(document.getElementById("root")).render(
   <HelmetProvider>
-    <BrowserRouter>
-      <ScrollToTop />
-      <Provider store={store}>
-        <App />
-        <Toaster />
-      </Provider>
-    </BrowserRouter>
-  </HelmetProvider>
+    <Provider store={store}>
+      <I18nProvider>
+        <BrowserRouter>
+          <TopProgress />
+          <ScrollToTop />
+          <App />
+          <VisitTracker />
+          <Toaster />
+        </BrowserRouter>
+      </I18nProvider>
+    </Provider>
+  </HelmetProvider>,
 );

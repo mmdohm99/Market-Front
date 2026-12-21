@@ -1,468 +1,260 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import axios from "axios";
-import {
-  ChevronRight,
-  Minus,
-  Plus,
-  ShoppingCart,
-} from "lucide-react";
-import ProductImageGallery from "@/components/shopping-view/product-image-gallery";
-import ShoppingProductTile from "@/components/shopping-view/product-tile";
-import StarRatingComponent from "@/components/common/star-rating";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { ChevronRight, PackageX, Share2, ShieldCheck, ShoppingBag, Truck, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
-import { addToCart, fetchCartItems } from "@/store/shop/cart-slice";
-import {
-  fetchProductDetails,
-  setProductDetails,
-} from "@/store/shop/products-slice";
-import { addReview, getReviews } from "@/store/shop/review-slice";
+import ProductGallery from "@/components/shop/product-gallery";
+import ProductReviews from "@/components/shop/product-reviews";
+import { ProductGrid } from "@/components/shop/product-card";
+import SectionHeading from "@/components/shop/section-heading";
+import QuantityStepper from "@/components/common/quantity-stepper";
+import StarRating from "@/components/common/star-rating";
+import Price from "@/components/common/price";
+import EmptyState from "@/components/common/empty-state";
+import { useQuery } from "@/hooks/use-query";
+import { useAddToCart } from "@/hooks/use-add-to-cart";
+import { getProductImages } from "@/lib/product-images";
+import { discountPercent, effectivePrice, formatPrice } from "@/lib/format";
+import { LOW_STOCK_THRESHOLD, STORE_NAME } from "@/lib/constants";
+import { optimizeImage } from "@/lib/image";
+import { useT } from "@/i18n";
+import Seo, { breadcrumbSchema } from "@/components/seo/Seo";
+import { absoluteUrl } from "@/lib/seo-config";
+
+function ProductSeo({ product, images }) {
+  const { t } = useT();
+  const price = effectivePrice(product);
+  const path = `/shop/product/${product._id}`;
+  const description = (product.description || "").replace(/\s+/g, " ").trim().slice(0, 160) || t("seo.product.description");
+  const gallery = (images?.length ? images : [product.image]).filter(Boolean).slice(0, 6).map((src) => optimizeImage(src, 1200));
+  // Google needs a validity date for offers; refresh it every visit (one year ahead).
+  const priceValidUntil = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
+
+  const productSchema = {
+    "@type": "Product",
+    "@id": `${absoluteUrl(path)}#product`,
+    name: product.title,
+    image: gallery,
+    description,
+    sku: String(product._id),
+    category: product.category?.name,
+    brand: product.brand?.name ? { "@type": "Brand", name: product.brand.name } : undefined,
+    aggregateRating:
+      product.reviewCount > 0
+        ? { "@type": "AggregateRating", ratingValue: Number(product.averageReview).toFixed(1), reviewCount: product.reviewCount, bestRating: 5, worstRating: 1 }
+        : undefined,
+    offers: {
+      "@type": "Offer",
+      url: absoluteUrl(path),
+      priceCurrency: "EGP",
+      price,
+      priceValidUntil,
+      itemCondition: "https://schema.org/NewCondition",
+      availability: product.totalStock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      seller: { "@type": "Organization", name: STORE_NAME },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" },
+      },
+    },
+  };
+
+  const crumbs = breadcrumbSchema([
+    { name: t("nav.home"), path: "/shop/home" },
+    product.category?.slug
+      ? { name: product.category.name, path: `/shop/listing?category=${product.category.slug}` }
+      : { name: t("nav.shop"), path: "/shop/listing" },
+    { name: product.title, path },
+  ]);
+
+  return (
+    <Seo
+      title={product.title}
+      description={description}
+      image={product.image}
+      type="product"
+      jsonLd={[productSchema, crumbs]}
+      extraMeta={[
+        { property: "product:price:amount", content: String(price) },
+        { property: "product:price:currency", content: "EGP" },
+        { property: "product:availability", content: product.totalStock > 0 ? "in stock" : "out of stock" },
+      ]}
+    />
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="container-page grid gap-10 pt-8 lg:grid-cols-2">
+      <Skeleton className="aspect-[4/5] rounded-clay" />
+      <div className="space-y-4 pt-4">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-12 w-4/5" />
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-14 w-full" />
+      </div>
+    </div>
+  );
+}
 
 function ProductPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
   const { toast } = useToast();
-
-  const { productDetails, isLoading } = useSelector(
-    (state) => state.shopProducts,
-  );
-  const { user } = useSelector((state) => state.auth);
-  const { cartItems } = useSelector((state) => state.shopCart);
-  const { reviews } = useSelector((state) => state.shopReview);
-
+  const { addToCart, pendingId } = useAddToCart();
+  const { t } = useT();
   const [quantity, setQuantity] = useState(1);
-  const [reviewMsg, setReviewMsg] = useState("");
-  const [rating, setRating] = useState(0);
-  const [similarProducts, setSimilarProducts] = useState([]);
-  const [similarLoading, setSimilarLoading] = useState(false);
+  const { data, isLoading, error, refetch } = useQuery(`/shop/products/get/${productId}`);
+  const product = data?.data;
 
-  const isOutOfStock = productDetails?.totalStock === 0;
-  const displayPrice =
-    productDetails?.salePrice > 0
-      ? productDetails.salePrice
-      : productDetails?.price;
+  useEffect(() => setQuantity(1), [productId]);
 
-  const averageReview =
-    reviews && reviews.length > 0
-      ? reviews.reduce((sum, reviewItem) => sum + reviewItem.reviewValue, 0) /
-        reviews.length
-      : 0;
+  const { data: similarData } = useQuery("/shop/products/get", {
+    params: { category: product?.category?.slug, limit: 5, sortBy: "bestselling" },
+    enabled: Boolean(product?.category?.slug),
+  });
+  const similar = useMemo(
+    () => (similarData?.data || []).filter((p) => p._id !== productId).slice(0, 4),
+    [similarData, productId],
+  );
 
-  useEffect(() => {
-    if (productId) {
-      dispatch(fetchProductDetails(productId));
-    }
-
-    return () => {
-      dispatch(setProductDetails());
-    };
-  }, [dispatch, productId]);
-
-  useEffect(() => {
-    if (productDetails?._id) {
-      dispatch(getReviews(productDetails._id));
-      setQuantity(1);
-    }
-  }, [dispatch, productDetails?._id]);
-
-  useEffect(() => {
-    const categorySlug = productDetails?.category?.slug;
-
-    if (!categorySlug || !productDetails?._id) return;
-
-    setSimilarLoading(true);
-    axios
-      .get(
-        `${import.meta.env.VITE_API_URL}/shop/products/get?category=${encodeURIComponent(categorySlug)}&sortBy=price-lowtohigh`,
-      )
-      .then((response) => {
-        if (response.data?.success) {
-          setSimilarProducts(
-            response.data.data
-              .filter((item) => item._id !== productDetails._id)
-              .slice(0, 4),
-          );
-        }
-      })
-      .finally(() => setSimilarLoading(false));
-  }, [productDetails?._id, productDetails?.category?.slug]);
-
-  function handleQuantityChange(nextQuantity) {
-    if (nextQuantity < 1) return;
-    if (nextQuantity > productDetails?.totalStock) {
-      toast({
-        title: `Only ${productDetails.totalStock} items available`,
-        variant: "destructive",
-      });
-      return;
-    }
-    setQuantity(nextQuantity);
-  }
-
-  function handleAddToCart(redirectToCheckout = false) {
-    const getCartItems = cartItems.items || [];
-    const existingItem = getCartItems.find(
-      (item) => item.productId === productDetails._id,
-    );
-
-    if (existingItem) {
-      const nextQuantity = existingItem.quantity + quantity;
-      if (nextQuantity > productDetails.totalStock) {
-        toast({
-          title: `Only ${productDetails.totalStock} items available`,
-          variant: "destructive",
-        });
-        return;
-      }
-    }
-
-    dispatch(
-      addToCart({
-        userId: user?.id,
-        productId: productDetails._id,
-        quantity,
-        product: productDetails,
-      }),
-    ).then((data) => {
-      if (data?.payload?.success) {
-        dispatch(fetchCartItems(user?.id));
-        toast({
-          title: "Product is added to cart",
-        });
-
-        if (redirectToCheckout) {
-          navigate("/shop/checkout");
-        }
-      }
-    });
-  }
-
-  function handleAddReview() {
-    dispatch(
-      addReview({
-        productId: productDetails?._id,
-        userId: user?.id,
-        userName: user?.userName,
-        reviewMessage: reviewMsg,
-        reviewValue: rating,
-      }),
-    ).then((data) => {
-      if (data.payload.success) {
-        setRating(0);
-        setReviewMsg("");
-        dispatch(getReviews(productDetails?._id));
-        toast({
-          title: "Review added successfully!",
-        });
-      }
-    });
-  }
-
-  function handleSimilarAddToCart(currentProductId, totalStock) {
-    const product = similarProducts.find(
-      (item) => item._id === currentProductId || item.id === currentProductId,
-    );
-    const existingItems = cartItems.items || [];
-    const existingItem = existingItems.find(
-      (item) => item.productId === currentProductId,
-    );
-
-    if (existingItem && existingItem.quantity + 1 > totalStock) {
-      toast({
-        title: `Only ${totalStock} items available`,
-        variant: "destructive",
-      });
-      return;
-    }
-
-    dispatch(
-      addToCart({
-        userId: user?.id,
-        productId: currentProductId,
-        quantity: 1,
-        product,
-      }),
-    ).then((data) => {
-      if (data?.payload?.success) {
-        dispatch(fetchCartItems(user?.id));
-        toast({
-          title: "Product is added to cart",
-        });
-      }
-    });
-  }
-
-  if (isLoading || !productDetails || productDetails._id !== productId) {
+  if (isLoading) return <ProductSkeleton />;
+  if (error || !product) {
     return (
-      <div className="container mx-auto grid gap-8 px-4 py-8 lg:grid-cols-2">
-        <Skeleton className="aspect-square w-full rounded-xl" />
-        <div className="space-y-4">
-          <Skeleton className="h-10 w-2/3" />
-          <Skeleton className="h-6 w-1/3" />
-          <Skeleton className="h-12 w-1/4" />
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-        </div>
-      </div>
+      <>
+      <Seo title={t("product.notFound")} noindex />
+      <EmptyState
+        icon={PackageX}
+        title={t("product.notFound")}
+        description={error || t("product.notFoundText")}
+        className="min-h-[60vh]"
+        action={<Button asChild><Link to="/shop/listing">{t("product.browse")}</Link></Button>}
+      />
+      </>
     );
   }
 
-  const categoryName = productDetails?.category?.name || "Shop";
-  const categorySlug = productDetails?.category?.slug;
+  const images = getProductImages(product);
+  const soldOut = product.totalStock <= 0;
+  const lowStock = !soldOut && product.totalStock <= LOW_STOCK_THRESHOLD;
+  const maxQty = Math.min(product.totalStock || 1, 50);
+  const off = discountPercent(product);
+  const busy = pendingId === product._id;
+
+  const buyNow = async () => {
+    if (await addToCart(product, quantity, { openCart: false })) navigate("/shop/checkout");
+  };
+
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: product.title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        toast({ title: t("product.linkCopied") });
+      }
+    } catch {
+      /* user cancelled */
+    }
+  };
 
   return (
-    <div className="container mx-auto px-4 py-6 md:py-8">
-      <nav className="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
-        <Link to="/shop/listing" className="hover:text-foreground">
-          Shop
-        </Link>
-        <ChevronRight className="h-4 w-4" />
-        {categorySlug ? (
-          <Link
-            to={`/shop/listing?category=${encodeURIComponent(categorySlug)}`}
-            className="hover:text-foreground"
-          >
-            {categoryName}
-          </Link>
+    <div className="container-page pt-6">
+      <ProductSeo product={product} images={images} />
+
+      <nav aria-label={t("product.breadcrumb")} className="mb-6 flex items-center gap-1 text-sm text-muted-foreground">
+        <Link to="/shop/home" className="hover:text-primary">{t("nav.home")}</Link>
+        <ChevronRight className="rtl-flip h-4 w-4" />
+        {product.category?.slug ? (
+          <Link to={`/shop/listing?category=${product.category.slug}`} className="hover:text-primary">{product.category.name}</Link>
         ) : (
-          <span>{categoryName}</span>
+          <Link to="/shop/listing" className="hover:text-primary">{t("nav.shop")}</Link>
         )}
+        <ChevronRight className="rtl-flip h-4 w-4" />
+        <span className="truncate text-foreground">{product.title}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-2">
-        <ProductImageGallery product={productDetails} />
+      <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+        <ProductGallery images={images} title={product.title} />
 
-        <div>
-          {isOutOfStock && (
-            <Badge
-              variant="outline"
-              className="mb-4 border-pink-400 text-pink-500"
-            >
-              Out of stock
-            </Badge>
+        <div className="space-y-6 lg:sticky lg:top-28 lg:self-start">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {product.brand?.name && <Badge variant="secondary">{product.brand.name}</Badge>}
+              {off > 0 && <Badge variant="sale">{t("product.save", { percent: off })}</Badge>}
+              {soldOut && <Badge variant="muted">{t("product.soldOut")}</Badge>}
+            </div>
+            <h1 className="text-4xl font-semibold leading-tight sm:text-5xl" dir="auto">{product.title}</h1>
+            {product.reviewCount > 0 && (
+              <a href="#reviews-title" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary">
+                <StarRating rating={product.averageReview} size="sm" /> {t("product.reviewsCount", { rating: product.averageReview?.toFixed(1), count: product.reviewCount })}
+              </a>
+            )}
+          </div>
+
+          <Price price={product.price} salePrice={product.salePrice} size="lg" />
+
+          {product.description && (
+            <p className="whitespace-pre-line leading-relaxed text-muted-foreground" dir="auto">{product.description}</p>
           )}
 
-          <h1 className="text-3xl font-bold text-foreground md:text-4xl">
-            {productDetails.title}
-          </h1>
-
-          <div className="mt-4 flex items-center gap-3">
-            <StarRatingComponent rating={averageReview} />
-            <span className="text-sm text-muted-foreground">
-              {averageReview.toFixed(1)}/5 - {reviews?.length || 0} reviews
-            </span>
-          </div>
-
-          <div className="mt-6 flex items-end gap-3">
-            {productDetails?.salePrice > 0 && (
-              <span className="text-lg text-muted-foreground line-through">
-                {productDetails.price} EGP
-              </span>
+          <div className="clay space-y-5 p-5">
+            {lowStock && (
+              <p className="flex items-center gap-2 text-sm font-semibold text-warning">
+                <Zap className="h-4 w-4" /> {t("product.hurry", { count: product.totalStock })}
+              </p>
             )}
-            <span className="text-3xl font-bold text-foreground">
-              {displayPrice} EGP
-            </span>
-          </div>
-
-          <div className="mt-8">
-            <Label className="mb-2 block">Quantity</Label>
-            <div className="flex w-fit items-center rounded-full border border-border">
-              <button
-                type="button"
-                onClick={() => handleQuantityChange(quantity - 1)}
-                className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
-                disabled={isOutOfStock}
-              >
-                <Minus className="h-4 w-4" />
-              </button>
-              <span className="min-w-12 text-center text-lg font-medium">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                onClick={() => handleQuantityChange(quantity + 1)}
-                className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
-                disabled={isOutOfStock}
-              >
-                <Plus className="h-4 w-4" />
-              </button>
+            {!soldOut && (
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-sm font-semibold">{t("product.quantity")}</span>
+                <QuantityStepper value={quantity} max={maxQty} onChange={setQuantity} />
+              </div>
+            )}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button size="lg" variant="outline" disabled={soldOut} loading={busy} onClick={() => addToCart(product, quantity)}>
+                <ShoppingBag /> {t("product.addToBag")}
+              </Button>
+              <Button size="lg" disabled={soldOut || busy} onClick={buyNow}>
+                {t("product.buyNow", { price: formatPrice(effectivePrice(product) * quantity) })}
+              </Button>
             </div>
+            <button type="button" onClick={share} className="flex w-full items-center justify-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary">
+              <Share2 className="h-4 w-4" /> {t("product.share")}
+            </button>
           </div>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button
-              size="lg"
-              className="h-12 flex-1 rounded-full bg-pink-800 text-white hover:bg-pink-300"
-              disabled={isOutOfStock}
-              onClick={() => handleAddToCart(false)}
-            >
-              <ShoppingCart className="mr-2 h-5 w-5" />
-              Add to cart
-            </Button>
-            <Button
-              size="lg"
-              className="h-12 flex-1 rounded-full bg-pink-800 text-white hover:bg-pink-300"
-              disabled={isOutOfStock}
-              onClick={() => handleAddToCart(true)}
-            >
-              Buy Now
-            </Button>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="flex items-center gap-3 rounded-2xl bg-tint-mint/70 p-4">
+              <Truck className="h-5 w-5 shrink-0 text-success" /> {t("product.delivery")}
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl bg-tint-sky/70 p-4">
+              <ShieldCheck className="h-5 w-5 shrink-0" /> {t("product.cod")}
+            </div>
           </div>
         </div>
       </div>
 
-      <section className="mt-12 rounded-xl border border-border bg-background p-6">
-        <div className="border-b border-border pb-3">
-          <h2 className="inline-block border-b-2 border-pink-500 pb-2 text-lg font-semibold">
-            Overview
-          </h2>
+      <ProductReviews productId={product._id} average={product.averageReview} count={product.reviewCount} onReviewAdded={refetch} />
+
+      {similar.length > 0 && (
+        <section className="mt-20">
+          <SectionHeading eyebrow={t("product.youMayLike")} title={t("product.moreFromCategory")} linkTo={`/shop/listing?category=${product.category.slug}`} />
+          <ProductGrid products={similar} />
+        </section>
+      )}
+
+      {/* Sticky buy bar for phones (sits above the bottom dock) */}
+      {!soldOut && (
+        <div className="fixed inset-x-3 bottom-[5.6rem] z-30 flex items-center gap-3 rounded-[1.4rem] bg-card/95 p-2 ps-4 shadow-clay backdrop-blur lg:hidden">
+          <Price price={product.price * quantity} salePrice={product.salePrice > 0 ? product.salePrice * quantity : 0} className="flex-1" />
+          <Button loading={busy} onClick={() => addToCart(product, quantity)}>
+            <ShoppingBag /> {t("product.addToBag")}
+          </Button>
         </div>
-        <div className="mt-6 space-y-2 text-foreground">
-          <p className="text-lg font-semibold">{productDetails.title}</p>
-          <p className="whitespace-pre-line text-muted-foreground">
-            {productDetails.description || "No description available."}
-          </p>
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="text-2xl font-bold text-foreground">
-          Customer ratings &amp; reviews
-        </h2>
-
-        <div className="mt-6 grid gap-8 lg:grid-cols-[380px_1fr]">
-          <div className="rounded-xl border border-border p-6">
-            <p className="font-semibold">Overall rating</p>
-            <div className="mt-4 flex items-end gap-2">
-              <span className="text-5xl font-bold">{averageReview.toFixed(1)}</span>
-              <StarRatingComponent rating={averageReview} />
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {reviews?.length || 0} reviews
-            </p>
-
-            <div className="mt-6 space-y-2">
-              {[5, 4, 3, 2, 1].map((star) => {
-                const count =
-                  reviews?.filter((review) => review.reviewValue === star)
-                    .length || 0;
-                const width =
-                  reviews?.length > 0 ? `${(count / reviews.length) * 100}%` : "0%";
-
-                return (
-                  <div key={star} className="flex items-center gap-3 text-sm">
-                    <span className="w-3">{star}</span>
-                    <div className="h-2 flex-1 rounded-full bg-muted">
-                      <div
-                        className="h-2 rounded-full bg-pink-400"
-                        style={{ width }}
-                      />
-                    </div>
-                    <span className="w-4 text-muted-foreground">{count}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <Button
-              className="mt-6 w-full rounded-full bg-pink-800 text-white hover:bg-pink-300"
-              onClick={() => {
-                if (!user?.id) {
-                  navigate("/auth/login");
-                }
-              }}
-            >
-              Write a review
-            </Button>
-
-            {user?.id && (
-              <div className="mt-6 space-y-3 border-t border-border pt-6">
-                <StarRatingComponent
-                  rating={rating}
-                  handleRatingChange={setRating}
-                />
-                <Input
-                  value={reviewMsg}
-                  onChange={(event) => setReviewMsg(event.target.value)}
-                  placeholder="Share your experience..."
-                />
-                <Button
-                  onClick={handleAddReview}
-                  disabled={reviewMsg.trim() === "" || rating === 0}
-                  className="w-full"
-                >
-                  Submit review
-                </Button>
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-6">
-            {reviews && reviews.length > 0 ? (
-              reviews.map((reviewItem) => (
-                <div key={reviewItem._id} className="flex gap-4 border-b border-border pb-6">
-                  <Avatar className="h-10 w-10 border">
-                    <AvatarFallback>
-                      {reviewItem?.userName?.[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-semibold">{reviewItem.userName}</p>
-                    <StarRatingComponent rating={reviewItem.reviewValue} />
-                    <p className="mt-2 text-muted-foreground">
-                      {reviewItem.reviewMessage}
-                    </p>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="py-12 text-center text-muted-foreground">
-                No reviews added yet
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-foreground">Similar products</h2>
-          {categorySlug && (
-            <Link
-              to={`/shop/listing?category=${encodeURIComponent(categorySlug)}`}
-              className="text-sm font-medium text-foreground hover:text-pink-500"
-            >
-              See all products
-            </Link>
-          )}
-        </div>
-
-        {similarLoading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-[380px] w-full rounded-lg" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {similarProducts.map((product) => (
-              <ShoppingProductTile
-                key={product._id}
-                product={product}
-                handleAddtoCart={handleSimilarAddToCart}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      )}
     </div>
   );
 }

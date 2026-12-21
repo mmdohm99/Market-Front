@@ -1,111 +1,49 @@
 /**
- * SEO configuration — set VITE_SITE_URL in .env when you deploy.
- * Used for canonical URLs, Open Graph, sitemap, and structured data.
+ * SEO settings. Set VITE_SITE_URL to the live storefront address
+ * (e.g. https://nodumgallery.com) so canonical links and share images are absolute.
  */
-const getSiteUrl = () => {
-  if (import.meta.env.VITE_SITE_URL)
-    return import.meta.env.VITE_SITE_URL.replace(/\/$/, "");
-  if (typeof window !== "undefined") return window.location.origin;
-  return "https://yoursite.com";
-};
+export const SITE_URL = (import.meta.env.VITE_SITE_URL && !import.meta.env.VITE_SITE_URL.includes("yourstore")
+  ? import.meta.env.VITE_SITE_URL
+  : typeof window !== "undefined"
+    ? window.location.origin
+    : ""
+).replace(/\/$/, "");
 
-export const SEO_CONFIG = {
-  defaultTitle: "Nodum Gallary | Online Store for Fashion & Lifestyle",
-  defaultDescription:
-    "Shop the latest fashion, footwear, and accessories. Free shipping on orders. Browse Men, Women, Kids & more.",
-  siteName: "Nodum Gallary",
-  get siteUrl() {
-    return getSiteUrl();
-  },
-  locale: "en_US",
-  twitterHandle: "",
-  ogImage: "/og-image.png", // Add a 1200x630 image to public/ for social shares
-};
+export const SITE_NAME = { en: "Nodum Gallery", ar: "نودم جاليري" };
+export const DEFAULT_OG_IMAGE = "/nodum.jpg"; // 2048×2048 logo; product pages use the product photo
+export const OG_LOCALE = { en: "en_US", ar: "ar_EG" };
 
-/** SEO metadata per route. Keys match pathname or path prefix. */
-export const ROUTE_SEO = {
-  "/": {
-    title: "Nodum Gallary | Online Store",
-    description: SEO_CONFIG.defaultDescription,
-    noindex: false,
-  },
-  "/auth/login": {
-    title: "Sign In | Nodum Gallary",
-    description:
-      "Sign in to your account. Manage orders, addresses, and wishlist.",
-    noindex: true,
-  },
-  "/auth/register": {
-    title: "Create Account | Nodum Gallary",
-    description:
-      "Create a new account to shop, save addresses, and track orders.",
-    noindex: true,
-  },
-  "/shop/home": {
-    title: "Home | Nodum Gallary – Shop by Category & Brand",
-    description: SEO_CONFIG.defaultDescription,
-    noindex: false,
-  },
-  "/shop/listing": {
-    title: "All Products | Nodum Gallary",
-    description:
-      "Browse all products. Filter by category and brand. Sort by price.",
-    noindex: false,
-  },
-  "/shop/search": {
-    title: "Search Products | Nodum Gallary",
-    description: "Search our catalog. Find fashion, footwear, and accessories.",
-    noindex: false,
-  },
-  /* Product detail titles are overridden by ProductPageSeo; this is the pre-hydration fallback. */
-  "/shop/product": {
-    title: "Product | Nodum Gallary",
-    description: SEO_CONFIG.defaultDescription,
-    noindex: false,
-  },
-  "/shop/checkout": {
-    title: "Checkout | Nodum Gallary",
-    description: "Complete your order. Secure checkout.",
-    noindex: true,
-  },
-  "/shop/account": {
-    title: "My Account | Orders & Addresses | Nodum Gallary",
-    description: "View orders, manage addresses, and account settings.",
-    noindex: true,
-  },
-  "/shop/payment-success": {
-    title: "Payment Successful | Nodum Gallary",
-    description: "Your payment was successful. Thank you for your order.",
-    noindex: true,
-  },
-  "/shop/paymob-return": {
-    title: "Processing Payment | Nodum Gallary",
-    description: "Please wait while we process your payment.",
-    noindex: true,
-  },
-  "/admin": {
-    title: "Admin | Nodum Gallary",
-    description: "Admin dashboard.",
-    noindex: true,
-  },
-  "/unauth-page": {
-    title: "Access Denied | Nodum Gallary",
-    description: "You don't have access to this page.",
-    noindex: true,
-  },
-};
+/** Query params that change what a page *is* (kept in canonical URLs). Everything else is a view variation. */
+export const CANONICAL_PARAMS = ["category", "brand"];
 
 /**
- * Find SEO config for current path. Checks exact match first, then prefix.
+ * Per-route defaults. Titles/descriptions are i18n keys under "seo.*".
+ * Pages with dynamic content (product, filtered listing) render their own <Seo> on top.
  */
-export function getSeoForPath(pathname) {
-  if (ROUTE_SEO[pathname]) return ROUTE_SEO[pathname];
-  if (pathname.startsWith("/admin")) return ROUTE_SEO["/admin"];
-  if (pathname.startsWith("/auth/login")) return ROUTE_SEO["/auth/login"];
-  if (pathname.startsWith("/auth/register")) return ROUTE_SEO["/auth/register"];
-  return {
-    title: SEO_CONFIG.defaultTitle,
-    description: SEO_CONFIG.defaultDescription,
-    noindex: pathname.startsWith("/admin") || pathname.startsWith("/auth"),
-  };
+const ROUTES = [
+  { match: (p) => p === "/shop/home" || p === "/", key: "home" },
+  { match: (p) => p.startsWith("/shop/listing"), key: "listing" },
+  { match: (p) => p.startsWith("/shop/product"), key: "product" },
+  { match: (p) => p.startsWith("/shop/checkout"), key: "checkout", noindex: true },
+  { match: (p) => p.startsWith("/shop/order-success"), key: "orderSuccess", noindex: true },
+  { match: (p) => p.startsWith("/shop/account"), key: "account", noindex: true },
+  { match: (p) => p.startsWith("/auth/login"), key: "login", noindex: true },
+  { match: (p) => p.startsWith("/auth/register"), key: "register", noindex: true },
+  { match: (p) => p.startsWith("/admin"), key: "admin", noindex: true },
+  { match: (p) => p.startsWith("/unauth-page"), key: "unauth", noindex: true },
+];
+
+export function getRouteSeo(pathname) {
+  return ROUTES.find((route) => route.match(pathname)) || { key: "notFound", noindex: true };
+}
+
+export const absoluteUrl = (path) => (!path ? SITE_URL : /^https?:\/\//.test(path) ? path : `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`);
+
+/** Social-card crop for Cloudinary images (JPG because WhatsApp ignores WebP/AVIF). */
+export function socialImage(url) {
+  if (!url) return absoluteUrl(DEFAULT_OG_IMAGE);
+  if (url.includes("res.cloudinary.com") && url.includes("/upload/")) {
+    return url.replace("/upload/", "/upload/f_jpg,q_auto,w_1200,h_630,c_fill,g_auto/");
+  }
+  return absoluteUrl(url);
 }

@@ -1,1 +1,24 @@
-{"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}
+{
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "https://nagwaback.onrender.com/api/seo/sitemap.xml" },
+    { "source": "/robots.txt", "destination": "https://nagwaback.onrender.com/api/seo/robots.txt" },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|SkypeUriPreview|Snapchat|Viber|redditbot|Embedly|vkShare).*"
+        }
+      ],
+      "destination": "https://nagwaback.onrender.com/api/seo/render?path=/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}
