@@ -42,7 +42,7 @@ function CartLine({ item }) {
             type="button"
             aria-label={t("cart.remove", { title: item.title })}
             onClick={() => dispatch(removeFromCart(item.productId))}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
           >
             <Trash2 className="h-4 w-4" />
           </button>

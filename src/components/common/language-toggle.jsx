@@ -13,7 +13,7 @@ function LanguageToggle({ className, full = false }) {
       aria-label={`${t("common.language")}: ${next.label}`}
       title={next.label}
       className={cn(
-        "grid h-11 min-w-11 place-items-center gap-2 rounded-2xl bg-card px-3 text-sm font-bold shadow-clay-sm transition hover:-translate-y-0.5 hover:text-primary active:shadow-clay-pressed",
+        "btn-icon-soft grid h-11 min-w-11 place-items-center gap-2 rounded-full px-3 text-sm font-bold",
         full && "flex",
         className,
       )}

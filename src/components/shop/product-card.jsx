@@ -56,7 +56,7 @@ function ProductCard({ product, priority = false }) {
             onClick={() => addToCart(product)}
             disabled={soldOut || pendingId === product._id}
             aria-label={soldOut ? t("product.soldOut") : t("cart.addItem", { title: product.title })}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary bg-brand-button text-primary-foreground shadow-clay-primary transition hover:-translate-y-0.5 active:shadow-clay-pressed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
+            className="btn-glossy grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary bg-brand-button text-primary-foreground shadow-clay-primary transition-[transform,box-shadow] duration-500 [transition-timing-function:var(--ease-elegant)] enabled:hover:-translate-y-px enabled:hover:rotate-90 active:scale-95 active:duration-150 active:shadow-clay-pressed disabled:bg-none disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
           >
             <Plus className={cn("h-5 w-5", pendingId === product._id && "animate-spin")} />
           </button>

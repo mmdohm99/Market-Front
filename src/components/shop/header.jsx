@@ -122,7 +122,7 @@ export function CartButton({ className }) {
       onClick={() => dispatch(setCartOpen(true))}
       aria-label={t("nav.openBag", { count })}
       className={cn(
-        "relative grid h-11 w-11 place-items-center rounded-2xl bg-primary bg-brand-button text-primary-foreground shadow-clay-primary transition hover:-translate-y-0.5 active:shadow-clay-pressed",
+        "btn-glossy relative grid h-11 w-11 place-items-center rounded-full bg-primary bg-brand-button text-primary-foreground shadow-clay-primary transition-[transform,box-shadow] duration-500 [transition-timing-function:var(--ease-elegant)] hover:-translate-y-px active:scale-95 active:duration-150 active:shadow-clay-pressed",
         className,
       )}
     >
@@ -290,7 +290,7 @@ function ShopHeader({ onSearch }) {
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label={t("nav.openMenu")}
-            className="grid h-11 w-11 place-items-center rounded-2xl lg:hidden"
+            className="btn-icon-soft grid h-11 w-11 place-items-center rounded-full lg:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -303,13 +303,13 @@ function ShopHeader({ onSearch }) {
             <button
               type="button"
               onClick={onSearch}
-              className="hidden h-11 items-center gap-3 rounded-2xl bg-input pe-2 ps-4 text-sm text-muted-foreground shadow-clay-inset md:flex md:w-56 lg:w-64"
+              className="hidden h-11 items-center gap-3 rounded-full bg-input pe-2 ps-4 text-sm text-muted-foreground shadow-clay-inset md:flex md:w-56 lg:w-64"
             >
               <Search className="h-4 w-4" />
               <span className="flex-1 text-start">{t("search.short")}</span>
-              <kbd className="rounded-lg bg-card px-2 py-1 text-[10px] font-semibold shadow-clay-sm">Ctrl K</kbd>
+              <kbd className="rounded-full bg-card px-2 py-1 text-[10px] font-semibold shadow-clay-sm">Ctrl K</kbd>
             </button>
-            <button type="button" onClick={onSearch} aria-label={t("nav.search")} className="grid h-11 w-11 place-items-center rounded-2xl md:hidden">
+            <button type="button" onClick={onSearch} aria-label={t("nav.search")} className="btn-icon-soft grid h-11 w-11 place-items-center rounded-full md:hidden">
               <Search className="h-5 w-5" />
             </button>
             <LanguageToggle className="hidden sm:grid" />

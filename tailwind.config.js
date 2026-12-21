@@ -73,6 +73,8 @@ module.exports = {
         },
         marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
         "marquee-rtl": { from: { transform: "translateX(0)" }, to: { transform: "translateX(50%)" } },
+        "marquee-up": { from: { transform: "translateY(0)" }, to: { transform: "translateY(-50%)" } },
+        "marquee-down": { from: { transform: "translateY(-50%)" }, to: { transform: "translateY(0)" } },
         "page-in": {
           "0%": { opacity: "0", transform: "translateY(14px) scale(0.995)", filter: "blur(6px)" },
           "100%": { opacity: "1", transform: "none", filter: "none" },
@@ -96,6 +98,8 @@ module.exports = {
         shimmer: "shimmer 1.8s linear infinite",
         marquee: "marquee 30s linear infinite",
         "marquee-rtl": "marquee-rtl 30s linear infinite",
+        "marquee-up": "marquee-up 60s linear infinite",
+        "marquee-down": "marquee-down 60s linear infinite",
         "page-in": "page-in 0.55s cubic-bezier(0.22,1,0.36,1) both",
         "icon-pop": "icon-pop 0.45s cubic-bezier(0.22,1.4,0.36,1)",
         "splash-fill": "splash-fill 1.4s cubic-bezier(0.22,1,0.36,1) infinite alternate",

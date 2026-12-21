@@ -14,8 +14,8 @@
   --popover: 0 0% 100%;
   --popover-foreground: 330 28% 10%;
 
-  /* Brand: confident rose, warmed by a coral accent */
-  --primary: 335 82% 45%;
+  /* Brand: rose taken from the logo (#ee6b8c), deepened so white text stays >= 4.9:1 */
+  --primary: 344 68% 46%;
   --primary-foreground: 0 0% 100%;
   --secondary: 345 60% 94%;
   --secondary-foreground: 335 55% 28%;
@@ -25,13 +25,13 @@
   --muted-foreground: 330 9% 40%;
 
   /* Signature gradient: rose -> raspberry -> coral ("sunset bloom") */
-  --brand-from: 330 85% 52%;
+  --brand-from: 340 78% 55%;
   --brand-via: 350 88% 58%;
   --brand-to: 18 95% 60%;
   /* Button gradient stays deep enough for white text (>= 5:1); headings use a deeper coral end */
   --gradient-brand: linear-gradient(120deg, hsl(var(--brand-from)) 0%, hsl(var(--brand-via)) 55%, hsl(var(--brand-to)) 100%);
-  --gradient-button: linear-gradient(120deg, hsl(330 85% 45%) 0%, hsl(345 85% 46%) 60%, hsl(358 80% 47%) 100%);
-  --gradient-text: linear-gradient(120deg, hsl(330 85% 45%) 0%, hsl(350 85% 47%) 50%, hsl(8 85% 46%) 100%);
+  --gradient-button: linear-gradient(120deg, hsl(340 70% 47%) 0%, hsl(348 72% 49%) 60%, hsl(352 70% 50%) 100%);
+  --gradient-text: linear-gradient(120deg, hsl(340 75% 44%) 0%, hsl(350 85% 47%) 50%, hsl(8 85% 46%) 100%);
 
   --destructive: 0 72% 52%;
   --destructive-foreground: 0 0% 100%;
@@ -44,7 +44,7 @@
 
   --border: 340 16% 88%;
   --input: 340 20% 93%;
-  --ring: 335 82% 45%;
+  --ring: 344 68% 46%;
 
   /* Soft tints for icon chips / category tiles (calmer than before, more "editorial") */
   --tint-pink: 340 80% 94%;
@@ -78,11 +78,15 @@
     inset 3px 3px 8px hsl(var(--clay-shadow-color) / 0.3),
     inset -3px -3px 8px hsl(var(--clay-highlight) / 0.5);
   --shadow-clay-primary:
-    10px 12px 24px -8px hsl(var(--primary) / 0.55),
-    inset 3px 3px 6px hsl(0 0% 100% / 0.35),
-    inset -4px -4px 8px hsl(340 80% 25% / 0.25);
+    0 10px 22px -10px hsl(var(--primary) / 0.7),
+    0 2px 6px -2px hsl(var(--primary) / 0.35),
+    inset 0 1px 0 hsl(0 0% 100% / 0.35),
+    inset 0 -2px 4px hsl(345 70% 25% / 0.2);
 
   --radius: 1rem;
+
+  /* Shared easing for UI motion: quick start, long soft landing */
+  --ease-elegant: cubic-bezier(0.22, 1, 0.36, 1);
   --radius-sm: 0.75rem;
   --radius-lg: 1.5rem;
   --radius-clay: 1.75rem;
@@ -100,7 +104,7 @@
   --popover: 330 12% 12%;
   --popover-foreground: 340 20% 95%;
 
-  --primary: 336 88% 64%;
+  --primary: 345 82% 68%;
   --primary-foreground: 330 40% 8%;
   --secondary: 338 22% 19%;
   --secondary-foreground: 340 80% 88%;
@@ -109,11 +113,11 @@
   --muted: 330 10% 16%;
   --muted-foreground: 340 8% 68%;
 
-  --brand-from: 332 88% 62%;
+  --brand-from: 340 82% 64%;
   --brand-via: 350 90% 64%;
   --brand-to: 20 95% 64%;
   --gradient-brand: linear-gradient(120deg, hsl(var(--brand-from)) 0%, hsl(var(--brand-via)) 55%, hsl(var(--brand-to)) 100%);
-  --gradient-button: var(--gradient-brand);
+  --gradient-button: linear-gradient(120deg, hsl(340 80% 66%) 0%, hsl(348 84% 69%) 60%, hsl(354 85% 71%) 100%);
   --gradient-text: var(--gradient-brand);
 
   --destructive: 0 70% 60%;
@@ -127,7 +131,7 @@
 
   --border: 330 10% 20%;
   --input: 330 10% 15%;
-  --ring: 336 88% 64%;
+  --ring: 345 82% 68%;
 
   --tint-pink: 338 35% 20%;
   --tint-lilac: 275 25% 21%;
@@ -158,7 +162,8 @@
     inset 3px 3px 8px hsl(var(--clay-shadow-color) / 0.6),
     inset -2px -2px 6px hsl(var(--clay-highlight) / 0.3);
   --shadow-clay-primary:
-    10px 12px 24px -8px hsl(var(--primary) / 0.35),
-    inset 3px 3px 6px hsl(0 0% 100% / 0.3),
-    inset -4px -4px 8px hsl(340 70% 25% / 0.35);
+    0 10px 24px -10px hsl(var(--primary) / 0.55),
+    0 2px 6px -2px hsl(0 0% 0% / 0.4),
+    inset 0 1px 0 hsl(0 0% 100% / 0.4),
+    inset 0 -2px 4px hsl(345 70% 25% / 0.3);
 }

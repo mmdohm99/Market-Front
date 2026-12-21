@@ -27,7 +27,7 @@ function AnnouncementBar() {
         type="button"
         onClick={dismiss}
         aria-label={t("announcement.dismiss")}
-        className="absolute end-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg hover:bg-white/15"
+        className="absolute end-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full transition hover:bg-white/15"
       >
         <X className="h-4 w-4" />
       </button>

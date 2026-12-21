@@ -86,7 +86,7 @@ function Hero({ slides = [] }) {
 
           {count > 1 && (
             <div className="absolute -bottom-4 left-1/2 flex -translate-x-1/2 rtl:flex-row-reverse items-center gap-2 rounded-2xl bg-card p-1.5 shadow-clay-sm">
-              <button type="button" aria-label={t("home.prevSlide")} onClick={() => setIndex((i) => (i - 1 + count) % count)} className="grid h-8 w-8 place-items-center rounded-xl hover:bg-muted">
+              <button type="button" aria-label={t("home.prevSlide")} onClick={() => setIndex((i) => (i - 1 + count) % count)} className="grid h-8 w-8 place-items-center rounded-full transition hover:bg-primary/10 hover:text-primary active:scale-90">
                 <ChevronLeft className="rtl-flip h-4 w-4" />
               </button>
               {slides.map((_, i) => (
@@ -99,7 +99,7 @@ function Hero({ slides = [] }) {
                   className={cn("h-2 rounded-full transition-all", i === index ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30")}
                 />
               ))}
-              <button type="button" aria-label={t("home.nextSlide")} onClick={() => setIndex((i) => (i + 1) % count)} className="grid h-8 w-8 place-items-center rounded-xl hover:bg-muted">
+              <button type="button" aria-label={t("home.nextSlide")} onClick={() => setIndex((i) => (i + 1) % count)} className="grid h-8 w-8 place-items-center rounded-full transition hover:bg-primary/10 hover:text-primary active:scale-90">
                 <ChevronRight className="rtl-flip h-4 w-4" />
               </button>
             </div>

@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
-import { Heart, Package, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import BrandLogo from "@/components/shop/brand-logo";
+import AuthShowcase from "./showcase";
 import ThemeToggle from "@/components/shop/theme-toggle";
 import LanguageToggle from "@/components/common/language-toggle";
 import PageTransition from "@/components/common/page-transition";
@@ -11,16 +12,17 @@ function AuthLayout() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="relative hidden overflow-hidden p-6 lg:block">
-        <div className="clay relative flex h-full flex-col justify-between overflow-hidden bg-gradient-to-br from-tint-pink via-tint-peach to-tint-lilac p-12">
-          <BrandLogo />
-          <div aria-hidden className="absolute end-12 top-1/4 grid h-28 w-28 animate-float place-items-center rounded-[2rem] bg-card shadow-clay">
-            <Heart className="h-12 w-12 fill-primary text-primary" />
+        <div className="clay relative flex h-full flex-col justify-between overflow-hidden bg-gradient-to-br from-tint-pink via-tint-peach to-tint-lilac p-10">
+          <AuthShowcase />
+          {/* Soft fades so the logo and headline stay readable over the moving products */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-tint-pink/90 to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-card via-card/80 to-transparent" />
+
+          <div className="relative self-start rounded-full bg-card/80 py-2 pe-5 ps-2 shadow-clay-sm backdrop-blur-md">
+            <BrandLogo />
           </div>
-          <div aria-hidden className="absolute end-40 top-1/2 grid h-20 w-20 animate-float place-items-center rounded-[1.5rem] bg-card shadow-clay [animation-delay:1.5s]">
-            <Package className="h-8 w-8 text-accent" />
-          </div>
-          <div className="relative max-w-md space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-full bg-card/70 px-4 py-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="relative max-w-md animate-fade-in-up space-y-4 rounded-clay bg-card/70 p-8 shadow-clay backdrop-blur-xl [animation-delay:200ms]">
+            <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-primary">
               <Sparkles className="h-3.5 w-3.5" /> {t("auth.badge")}
             </span>
             <h1 className="text-5xl font-semibold leading-tight">{t("auth.sideTitle")}</h1>

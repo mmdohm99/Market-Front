@@ -6,13 +6,13 @@ function QuantityStepper({ value, onChange, min = 1, max = 99, disabled, size = 
   const { t } = useT();
   const btn = size === "sm" ? "h-8 w-8" : "h-10 w-10";
   return (
-    <div className={cn("inline-flex items-center gap-1 rounded-2xl bg-input p-1 shadow-clay-inset", className)}>
+    <div className={cn("inline-flex items-center gap-1 rounded-full bg-input p-1 shadow-clay-inset", className)}>
       <button
         type="button"
         aria-label={t("cart.decrease")}
         disabled={disabled || value <= min}
         onClick={() => onChange(value - 1)}
-        className={cn(btn, "grid place-items-center rounded-xl bg-card shadow-clay-sm transition active:shadow-clay-pressed disabled:opacity-40")}
+        className={cn(btn, "btn-icon-soft grid place-items-center rounded-full")}
       >
         <Minus className="h-3.5 w-3.5" />
       </button>
@@ -24,7 +24,7 @@ function QuantityStepper({ value, onChange, min = 1, max = 99, disabled, size = 
         aria-label={t("cart.increase")}
         disabled={disabled || value >= max}
         onClick={() => onChange(value + 1)}
-        className={cn(btn, "grid place-items-center rounded-xl bg-card shadow-clay-sm transition active:shadow-clay-pressed disabled:opacity-40")}
+        className={cn(btn, "btn-icon-soft grid place-items-center rounded-full")}
       >
         <Plus className="h-3.5 w-3.5" />
       </button>

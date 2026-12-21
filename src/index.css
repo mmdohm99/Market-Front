@@ -79,12 +79,101 @@
   }
   .bg-brand-button {
     background-image: var(--gradient-button);
-    background-size: 140% 100%;
+    background-size: 160% 100%;
     background-position: 0% 50%;
-    transition: background-position 0.5s ease;
+    transition: background-position 1s var(--ease-elegant);
   }
   .bg-brand-button:hover {
     background-position: 100% 50%;
+  }
+
+  /* ---------- Button motion: "elegant & smooth" ----------
+     Slow ease-out, a 1px lift, a soft glow that blooms in, a faint sheen that
+     glides across, and arrow icons that drift forward. Pressing is a quick,
+     gentle sink. All of it is switched off for reduced-motion visitors. */
+  .btn-base svg {
+    transition: translate 0.5s var(--ease-elegant), transform 0.5s var(--ease-elegant);
+  }
+  .btn-base:hover svg.lucide-arrow-right,
+  .btn-base:hover svg.lucide-chevron-right {
+    translate: 3px 0;
+  }
+  [dir="rtl"] .btn-base:hover svg.lucide-arrow-right,
+  [dir="rtl"] .btn-base:hover svg.lucide-chevron-right {
+    translate: -3px 0;
+  }
+  .btn-base:hover svg.lucide-arrow-left,
+  .btn-base:hover svg.lucide-chevron-left {
+    translate: -3px 0;
+  }
+  [dir="rtl"] .btn-base:hover svg.lucide-arrow-left,
+  [dir="rtl"] .btn-base:hover svg.lucide-chevron-left {
+    translate: 3px 0;
+  }
+
+  /* Glossy filled buttons: soft top highlight + a faint sheen that glides across on hover.
+     The layer sits behind the label (isolation + z-index), so nothing gets clipped. */
+  .btn-glossy {
+    position: relative;
+    isolation: isolate;
+  }
+  .btn-glossy::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.28) 50%, transparent 60%) no-repeat,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%);
+    background-size: 280% 100%, 100% 100%;
+    background-position: 140% 0, 0 0;
+    transition: background-position 1.2s var(--ease-elegant);
+  }
+  .btn-glossy:hover:not(:disabled)::before {
+    background-position: -40% 0, 0 0;
+  }
+  /* Glow blooms in softly, with a faint rose halo */
+  .btn-glossy:hover:not(:disabled) {
+    box-shadow:
+      var(--shadow-clay-primary),
+      0 18px 36px -16px hsl(var(--primary) / 0.6),
+      0 0 0 4px hsl(var(--primary) / 0.08);
+  }
+  .btn-glossy:disabled::before {
+    display: none;
+  }
+
+  /* Neutral clay icon buttons (theme, language, quantity, menu, search) */
+  .btn-icon-soft {
+    background-color: hsl(var(--card));
+    box-shadow: var(--shadow-clay-sm);
+    transition:
+      transform 0.5s var(--ease-elegant),
+      box-shadow 0.5s var(--ease-elegant),
+      background-color 0.5s var(--ease-elegant),
+      color 0.4s ease;
+  }
+  .btn-icon-soft svg {
+    transition: transform 0.5s var(--ease-elegant);
+  }
+  .btn-icon-soft:hover:not(:disabled) {
+    transform: translateY(-1px);
+    color: hsl(var(--primary));
+    background-color: hsl(var(--tint-pink));
+    box-shadow: var(--shadow-clay-sm), 0 12px 24px -14px hsl(var(--primary) / 0.55), 0 0 0 4px hsl(var(--primary) / 0.07);
+  }
+  .btn-icon-soft:hover:not(:disabled) svg {
+    transform: scale(1.08);
+  }
+  .btn-icon-soft:active:not(:disabled) {
+    transform: scale(0.95);
+    box-shadow: var(--shadow-clay-pressed);
+    transition-duration: 0.15s;
+  }
+  .btn-icon-soft:disabled {
+    opacity: 0.4;
   }
   /* Raised clay surface — cards, panels, tiles */
   .clay {
