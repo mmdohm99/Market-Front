@@ -72,6 +72,13 @@
   }
   ::-webkit-scrollbar-track {
     background: transparent;
+    /* Inner scroll areas (dialogs, drawers, panels) have big rounded corners (up to 2rem):
+       start/end the track 16px in so the thumb never pokes out past the curve. */
+    margin: 16px;
+  }
+  /* The page's own scrollbar sits on the square window edge: let it run full height. */
+  html::-webkit-scrollbar-track {
+    margin: 0;
   }
   ::-webkit-scrollbar-thumb {
     border: 3.5px solid transparent;
