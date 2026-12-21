@@ -16,12 +16,12 @@ const buttonVariants = cva(
         destructive:
           "btn-glossy bg-destructive text-destructive-foreground shadow-clay-sm hover:-translate-y-px hover:shadow-[0_14px_28px_-12px_hsl(var(--destructive)/0.6)] active:shadow-clay-pressed",
         outline:
-          "bg-card text-foreground shadow-clay-sm ring-1 ring-inset ring-primary/10 hover:-translate-y-px hover:bg-tint-pink hover:text-primary hover:ring-primary/25 active:shadow-clay-pressed",
+          "btn-glass text-foreground hover:-translate-y-px",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-clay-sm hover:-translate-y-px hover:shadow-clay active:shadow-clay-pressed",
+          "btn-glass text-secondary-foreground hover:-translate-y-px",
         ghost: "hover:bg-primary/[0.07] hover:text-primary",
         link: "text-primary underline-offset-4 hover:underline",
-        soft: "bg-primary/10 text-primary hover:-translate-y-px hover:bg-primary/15 hover:shadow-clay-sm",
+        soft: "bg-primary/10 text-primary ring-1 ring-inset ring-primary/15 backdrop-blur-md hover:-translate-y-px hover:bg-primary/15 hover:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.5),0_10px_20px_-12px_hsl(var(--primary)/0.5)]",
       },
       size: {
         default: "h-11 px-6",

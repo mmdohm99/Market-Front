@@ -151,6 +151,8 @@
   .btn-glossy {
     position: relative;
     isolation: isolate;
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    backdrop-filter: blur(10px) saturate(160%);
   }
   .btn-glossy::before {
     content: "";
@@ -160,8 +162,8 @@
     border-radius: inherit;
     pointer-events: none;
     background:
-      linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.28) 50%, transparent 60%) no-repeat,
-      linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%);
+      linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.3) 50%, transparent 60%) no-repeat,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0.1) 46%, rgb(255 255 255 / 0) 52%);
     background-size: 280% 100%, 100% 100%;
     background-position: 140% 0, 0 0;
     transition: background-position 1.2s var(--ease-elegant);
@@ -181,14 +183,32 @@
   }
 
   /* Neutral clay icon buttons (theme, language, quantity, menu, search) */
-  .btn-icon-soft {
-    background-color: hsl(var(--card));
-    box-shadow: var(--shadow-clay-sm);
+  .btn-icon-soft,
+  .btn-glass {
+    background-color: hsl(var(--glass-bg));
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(170%);
+    box-shadow: var(--shadow-glass);
     transition:
       transform 0.5s var(--ease-elegant),
       box-shadow 0.5s var(--ease-elegant),
       background-color 0.5s var(--ease-elegant),
       color 0.4s ease;
+  }
+  .btn-glass {
+    transition:
+      transform 0.5s var(--ease-elegant),
+      box-shadow 0.5s var(--ease-elegant),
+      background-color 0.5s var(--ease-elegant),
+      color 0.4s ease;
+  }
+  .btn-glass:hover:not(:disabled) {
+    color: hsl(var(--primary));
+    background-color: hsl(var(--glass-bg-hover));
+    box-shadow: var(--shadow-glass), 0 12px 24px -14px hsl(var(--primary) / 0.5), 0 0 0 4px hsl(var(--primary) / 0.07);
+  }
+  .btn-glass:active:not(:disabled) {
+    box-shadow: var(--shadow-clay-pressed);
   }
   .btn-icon-soft svg {
     transition: transform 0.5s var(--ease-elegant);
@@ -196,8 +216,8 @@
   .btn-icon-soft:hover:not(:disabled) {
     transform: translateY(-1px);
     color: hsl(var(--primary));
-    background-color: hsl(var(--tint-pink));
-    box-shadow: var(--shadow-clay-sm), 0 12px 24px -14px hsl(var(--primary) / 0.55), 0 0 0 4px hsl(var(--primary) / 0.07);
+    background-color: hsl(var(--glass-bg-hover));
+    box-shadow: var(--shadow-glass), 0 12px 24px -14px hsl(var(--primary) / 0.55), 0 0 0 4px hsl(var(--primary) / 0.07);
   }
   .btn-icon-soft:hover:not(:disabled) svg {
     transform: scale(1.08);

@@ -30,7 +30,7 @@
   --brand-to: 18 95% 60%;
   /* Button gradient stays deep enough for white text (>= 5:1); headings use a deeper coral end */
   --gradient-brand: linear-gradient(120deg, hsl(var(--brand-from)) 0%, hsl(var(--brand-via)) 55%, hsl(var(--brand-to)) 100%);
-  --gradient-button: linear-gradient(120deg, hsl(340 70% 47%) 0%, hsl(348 72% 49%) 60%, hsl(352 70% 50%) 100%);
+  --gradient-button: linear-gradient(120deg, hsl(340 70% 47% / 0.95) 0%, hsl(348 72% 49% / 0.95) 60%, hsl(352 70% 50% / 0.95) 100%);
   --gradient-text: linear-gradient(120deg, hsl(340 75% 44%) 0%, hsl(350 85% 47%) 50%, hsl(8 85% 46%) 100%);
 
   --destructive: 0 72% 52%;
@@ -77,11 +77,21 @@
   --shadow-clay-pressed:
     inset 3px 3px 8px hsl(var(--clay-shadow-color) / 0.3),
     inset -3px -3px 8px hsl(var(--clay-highlight) / 0.5);
+  /* Rose glass: bright top edge, thin light rim, deeper glow at the bottom, soft drop */
   --shadow-clay-primary:
     0 10px 22px -10px hsl(var(--primary) / 0.7),
-    0 2px 6px -2px hsl(var(--primary) / 0.35),
-    inset 0 1px 0 hsl(0 0% 100% / 0.35),
-    inset 0 -2px 4px hsl(345 70% 25% / 0.2);
+    0 2px 6px -2px hsl(var(--primary) / 0.3),
+    inset 0 1px 0 hsl(0 0% 100% / 0.55),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.22),
+    inset 0 -8px 14px -8px hsl(345 75% 25% / 0.35);
+  /* Frosted glass for neutral buttons */
+  --glass-bg: 0 0% 100% / 0.55;
+  --glass-bg-hover: 340 80% 96% / 0.8;
+  --shadow-glass:
+    0 8px 22px -12px hsl(var(--clay-shadow-color) / 0.5),
+    inset 0 1px 0 hsl(0 0% 100% / 0.9),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.6),
+    inset 0 -6px 12px -8px hsl(var(--clay-shadow-color) / 0.18);
 
   --radius: 1rem;
 
@@ -117,7 +127,7 @@
   --brand-via: 350 90% 64%;
   --brand-to: 20 95% 64%;
   --gradient-brand: linear-gradient(120deg, hsl(var(--brand-from)) 0%, hsl(var(--brand-via)) 55%, hsl(var(--brand-to)) 100%);
-  --gradient-button: linear-gradient(120deg, hsl(340 80% 66%) 0%, hsl(348 84% 69%) 60%, hsl(354 85% 71%) 100%);
+  --gradient-button: linear-gradient(120deg, hsl(340 80% 66% / 0.95) 0%, hsl(348 84% 69% / 0.95) 60%, hsl(354 85% 71% / 0.95) 100%);
   --gradient-text: var(--gradient-brand);
 
   --destructive: 0 70% 60%;
@@ -164,6 +174,14 @@
   --shadow-clay-primary:
     0 10px 24px -10px hsl(var(--primary) / 0.55),
     0 2px 6px -2px hsl(0 0% 0% / 0.4),
-    inset 0 1px 0 hsl(0 0% 100% / 0.4),
-    inset 0 -2px 4px hsl(345 70% 25% / 0.3);
+    inset 0 1px 0 hsl(0 0% 100% / 0.6),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.25),
+    inset 0 -8px 14px -8px hsl(345 70% 25% / 0.45);
+  --glass-bg: 330 12% 18% / 0.5;
+  --glass-bg-hover: 338 30% 22% / 0.7;
+  --shadow-glass:
+    0 8px 22px -12px hsl(0 0% 0% / 0.7),
+    inset 0 1px 0 hsl(0 0% 100% / 0.14),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.08),
+    inset 0 -6px 12px -8px hsl(0 0% 0% / 0.4);
 }
