@@ -10,6 +10,7 @@ import AnnouncementBar from "./announcement-bar";
 import ShopHeader from "./header";
 import ShopFooter from "./footer";
 import BottomDock from "./bottom-dock";
+import ScrollToTop from "./scroll-to-top";
 import CartDrawer from "./cart-drawer";
 import SearchCommand from "./search-command";
 
@@ -39,6 +40,7 @@ function ShopLayout() {
         </ErrorBoundary>
       </main>
       <ShopFooter />
+      <ScrollToTop />
       <BottomDock onSearch={() => setSearchOpen(true)} />
       <CartDrawer />
       <SearchCommand open={searchOpen} onOpenChange={setSearchOpen} />
