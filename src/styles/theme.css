@@ -115,7 +115,7 @@
   --popover-foreground: 340 20% 95%;
 
   --primary: 345 82% 68%;
-  --primary-foreground: 330 40% 8%;
+  --primary-foreground: 0 0% 100%;
   --secondary: 338 22% 19%;
   --secondary-foreground: 340 80% 88%;
   --accent: 16 95% 64%;
@@ -127,7 +127,8 @@
   --brand-via: 350 90% 64%;
   --brand-to: 20 95% 64%;
   --gradient-brand: linear-gradient(120deg, hsl(var(--brand-from)) 0%, hsl(var(--brand-via)) 55%, hsl(var(--brand-to)) 100%);
-  --gradient-button: linear-gradient(120deg, hsl(340 80% 66% / 0.95) 0%, hsl(348 84% 69% / 0.95) 60%, hsl(354 85% 71% / 0.95) 100%);
+  /* Deep enough for white text (>= 4.65:1); --primary stays light for rose text on the dark page */
+  --gradient-button: linear-gradient(120deg, hsl(340 72% 50% / 0.95) 0%, hsl(346 75% 50% / 0.95) 60%, hsl(352 72% 52% / 0.95) 100%);
   --gradient-text: var(--gradient-brand);
 
   --destructive: 0 70% 60%;

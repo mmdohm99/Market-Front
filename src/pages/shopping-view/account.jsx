@@ -181,7 +181,7 @@ function ShoppingAccount() {
     <div className="container-page pt-8">
       <div className="clay relative mb-8 flex flex-wrap items-center gap-5 overflow-hidden p-6 sm:p-8">
         <div aria-hidden className="absolute -end-16 -top-16 h-52 w-52 rounded-full bg-tint-lilac blur-2xl" />
-        <span className="relative grid h-16 w-16 place-items-center rounded-[1.4rem] bg-primary font-heading text-2xl font-bold uppercase text-primary-foreground shadow-clay-primary">
+        <span className="relative grid h-16 w-16 place-items-center rounded-[1.4rem] bg-primary bg-brand-button font-heading text-2xl font-bold uppercase text-primary-foreground shadow-clay-primary">
           {user?.userName?.[0]}
         </span>
         <div className="relative flex-1">

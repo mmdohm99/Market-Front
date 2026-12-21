@@ -19,7 +19,7 @@ function DockItem({ item, active }) {
         {item.badge > 0 && (
           <span
             key={item.badge}
-            className="absolute -end-2.5 -top-2 grid h-[18px] min-w-[18px] animate-pop-in place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground shadow-clay-sm ring-2 ring-card"
+            className="absolute -end-2.5 -top-2 grid h-[18px] min-w-[18px] animate-pop-in place-items-center rounded-full bg-primary bg-brand-button px-1 text-[10px] font-bold leading-none text-primary-foreground shadow-clay-sm ring-2 ring-card"
           >
             {item.badge > 99 ? "99+" : item.badge}
           </span>

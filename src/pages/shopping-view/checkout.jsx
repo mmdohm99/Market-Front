@@ -260,7 +260,7 @@ function ShoppingCheckout() {
                 <li key={item.productId} className="flex items-center gap-3">
                   <div className="relative">
                     <SmartImage src={item.image} alt="" width={120} className="h-16 w-16 rounded-xl" />
-                    <span className="absolute -end-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">{item.quantity}</span>
+                    <span className="absolute -end-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-primary bg-brand-button px-1 text-xs font-bold text-primary-foreground">{item.quantity}</span>
                   </div>
                   <p className="line-clamp-2 flex-1 text-sm font-medium">{item.title}</p>
                   <span className="text-sm font-semibold tabular-nums">{formatPrice(effectivePrice(item) * item.quantity)}</span>

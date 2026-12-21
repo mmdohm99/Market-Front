@@ -122,7 +122,7 @@ export function MultiImageUploader({ images, onChange, max = 8 }) {
       {images.map((url, i) => (
         <div key={url} className="group relative aspect-square overflow-hidden rounded-2xl shadow-clay-sm">
           <SmartImage src={url} alt="" width={300} className="h-full w-full" />
-          {i === 0 && <span className="absolute start-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">{t("admin.upload.main")}</span>}
+          {i === 0 && <span className="absolute start-2 top-2 rounded-full bg-primary bg-brand-button px-2 py-0.5 text-[10px] font-bold text-primary-foreground">{t("admin.upload.main")}</span>}
           <div className="absolute inset-x-1.5 bottom-1.5 flex justify-end gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
             {i > 0 && (
               <button type="button" onClick={() => makeMain(url)} aria-label={t("admin.upload.makeMain")} className="grid h-7 w-7 place-items-center rounded-lg bg-card/90">

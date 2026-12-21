@@ -59,7 +59,7 @@ function AnnouncementCard() {
         <form onSubmit={save} className="space-y-4">
           <Input dir="auto" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={sf(t, "announcementPh")} aria-label={sf(t, "announcement")} />
           {text && isEnabled && (
-            <div className="rounded-2xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground" dir="auto">{text}</div>
+            <div className="rounded-2xl bg-primary bg-brand-button px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground" dir="auto">{text}</div>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
