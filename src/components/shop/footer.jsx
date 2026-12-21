@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { HeartHandshake, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { getSocialIcon } from "@/components/common/social-icons";
 import BrandLogo from "./brand-logo";
+import Reveal from "@/components/common/reveal";
 import ThemeToggle from "./theme-toggle";
 import LanguageToggle from "@/components/common/language-toggle";
 import { useT } from "@/i18n";
@@ -23,8 +24,8 @@ function ShopFooter() {
     <footer className="mt-20 px-3 pb-28 sm:px-5 lg:pb-6">
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {PERKS.map(({ icon: Icon, key, tint }) => (
-            <div key={key} className="clay-sm flex items-center gap-3 p-4">
+          {PERKS.map(({ icon: Icon, key, tint }, i) => (
+            <Reveal key={key} delay={i * 80} className="clay-sm flex items-center gap-3 p-4">
               <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tint}`}>
                 <Icon className="h-5 w-5" />
               </span>
@@ -32,11 +33,11 @@ function ShopFooter() {
                 <span className="block text-sm font-semibold">{t(`footer.perk${key}`)}</span>
                 <span className="block text-xs text-muted-foreground">{t(`footer.perk${key}Text`)}</span>
               </span>
-            </div>
+            </Reveal>
           ))}
         </div>
 
-        <div className="clay grid gap-10 p-8 md:grid-cols-[1.4fr_1fr_1fr] md:p-10">
+        <Reveal className="clay grid gap-10 p-8 md:grid-cols-[1.4fr_1fr_1fr] md:p-10">
           <div className="space-y-4">
             <BrandLogo />
             <p className="max-w-xs text-sm text-muted-foreground">
@@ -85,7 +86,7 @@ function ShopFooter() {
               <li><Link className="hover:text-primary" to="/auth/register">{t("footer.createAccount")}</Link></li>
             </ul>
           </div>
-        </div>
+        </Reveal>
 
         <div className="flex flex-col items-center justify-between gap-3 px-2 text-xs text-muted-foreground sm:flex-row">
           <p>{t("footer.rights", { year })}</p>

@@ -4,6 +4,7 @@ import { Plus, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import SmartImage from "@/components/common/smart-image";
+import Reveal from "@/components/common/reveal";
 import Price from "@/components/common/price";
 import { useAddToCart } from "@/hooks/use-add-to-cart";
 import { discountPercent } from "@/lib/format";
@@ -84,9 +85,10 @@ export function ProductGrid({ products, isLoading, skeletonCount = 8, className 
       {isLoading
         ? Array.from({ length: skeletonCount }, (_, i) => <ProductCardSkeleton key={i} />)
         : products.map((product, i) => (
-            <div key={product._id} className="animate-fade-in-up" style={{ animationDelay: `${(i % 8) * 45}ms` }}>
+            // Rises in as it scrolls into view; cards in the same row ripple in left→right.
+            <Reveal key={product._id} delay={(i % 4) * 80}>
               <ProductCard product={product} priority={i < 4} />
-            </div>
+            </Reveal>
           ))}
     </div>
   );

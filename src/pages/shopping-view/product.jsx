@@ -9,6 +9,7 @@ import ProductGallery from "@/components/shop/product-gallery";
 import ProductReviews from "@/components/shop/product-reviews";
 import { ProductGrid } from "@/components/shop/product-card";
 import SectionHeading from "@/components/shop/section-heading";
+import Reveal from "@/components/common/reveal";
 import QuantityStepper from "@/components/common/quantity-stepper";
 import StarRating from "@/components/common/star-rating";
 import Price from "@/components/common/price";
@@ -237,11 +238,15 @@ function ProductPage() {
         </div>
       </div>
 
-      <ProductReviews productId={product._id} average={product.averageReview} count={product.reviewCount} onReviewAdded={refetch} />
+      <Reveal>
+        <ProductReviews productId={product._id} average={product.averageReview} count={product.reviewCount} onReviewAdded={refetch} />
+      </Reveal>
 
       {similar.length > 0 && (
         <section className="mt-20">
-          <SectionHeading eyebrow={t("product.youMayLike")} title={t("product.moreFromCategory")} linkTo={`/shop/listing?category=${product.category.slug}`} />
+          <Reveal>
+            <SectionHeading eyebrow={t("product.youMayLike")} title={t("product.moreFromCategory")} linkTo={`/shop/listing?category=${product.category.slug}`} />
+          </Reveal>
           <ProductGrid products={similar} />
         </section>
       )}
