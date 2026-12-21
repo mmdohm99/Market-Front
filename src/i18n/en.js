@@ -420,6 +420,8 @@ const en = {
       brand: "Brand",
       chooseCategory: "Choose category",
       chooseBrand: "Choose brand",
+      noBrand: "No brand",
+      brandOptional: "Optional",
       priceEgp: "Price (EGP)",
       salePrice: "Sale price",
       salePriceHint: "Leave empty for no sale",

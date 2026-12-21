@@ -103,10 +103,13 @@ function ProductForm({ product, onClose, onSaved }) {
                 <SelectContent>{(categories?.data || []).map((c) => <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
-            <Field id="p-brand" label={p("brand")} required>
-              <Select value={form.brand} onValueChange={set("brand")}>
+            <Field id="p-brand" label={p("brand")} hint={p("brandOptional")}>
+              <Select value={form.brand || "none"} onValueChange={(value) => set("brand")(value === "none" ? "" : value)}>
                 <SelectTrigger id="p-brand"><SelectValue placeholder={p("chooseBrand")} /></SelectTrigger>
-                <SelectContent>{(brands?.data || []).map((b) => <SelectItem key={b._id} value={b._id}>{b.name}</SelectItem>)}</SelectContent>
+                <SelectContent>
+                  <SelectItem value="none">{p("noBrand")}</SelectItem>
+                  {(brands?.data || []).map((b) => <SelectItem key={b._id} value={b._id}>{b.name}</SelectItem>)}
+                </SelectContent>
               </Select>
             </Field>
           </div>

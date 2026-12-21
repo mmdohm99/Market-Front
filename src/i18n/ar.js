@@ -420,6 +420,8 @@ const ar = {
       brand: "الماركة",
       chooseCategory: "اختاري القسم",
       chooseBrand: "اختاري الماركة",
+      noBrand: "بدون ماركة",
+      brandOptional: "اختياري",
       priceEgp: "السعر (ج.م)",
       salePrice: "سعر الخصم",
       salePriceHint: "اتركيه فارغًا إن لم يوجد خصم",
