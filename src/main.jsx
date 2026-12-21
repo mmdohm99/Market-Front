@@ -7,6 +7,7 @@ import App from "./App.jsx";
 import store from "./store/store.js";
 import { I18nProvider } from "./i18n";
 import { Toaster } from "./components/ui/toaster.jsx";
+import { ConfirmProvider } from "./components/common/confirm-dialog.jsx";
 import VisitTracker from "./components/common/visit-tracker.jsx";
 import TopProgress from "./components/common/top-progress.jsx";
 import { initTheme } from "./lib/theme";
@@ -27,13 +28,15 @@ createRoot(document.getElementById("root")).render(
   <HelmetProvider>
     <Provider store={store}>
       <I18nProvider>
-        <BrowserRouter>
-          <TopProgress />
-          <ScrollToTop />
-          <App />
-          <VisitTracker />
-          <Toaster />
-        </BrowserRouter>
+        <ConfirmProvider>
+          <BrowserRouter>
+            <TopProgress />
+            <ScrollToTop />
+            <App />
+            <VisitTracker />
+            <Toaster />
+          </BrowserRouter>
+        </ConfirmProvider>
       </I18nProvider>
     </Provider>
   </HelmetProvider>,

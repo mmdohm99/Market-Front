@@ -16,6 +16,7 @@ import { api, getErrorMessage } from "@/api/client";
 import { useQuery } from "@/hooks/use-query";
 import { ensureStorefront } from "@/store/storefront-slice";
 import { useT } from "@/i18n";
+import { useConfirm } from "@/components/common/confirm-dialog";
 
 const sf = (t, key) => t(`admin.storefront.${key}`);
 
@@ -102,6 +103,12 @@ function HeroImagesCard() {
     if (url) run(() => api.post("/admin/features", { image: url }), sf(t, "imageAdded")).then(() => setNewImage(""));
   };
 
+  const confirm = useConfirm();
+  const removeImage = async (img) => {
+    const ok = await confirm({ title: sf(t, "removeConfirm"), confirmLabel: t("common.delete"), tone: "danger" });
+    if (ok) run(() => api.delete(`/admin/features/${img._id}`), sf(t, "imageRemoved"));
+  };
+
   const move = (index, delta) => {
     const ids = images.map((img) => img._id);
     const [moved] = ids.splice(index, 1);
@@ -122,7 +129,7 @@ function HeroImagesCard() {
             <div className="absolute inset-x-2 bottom-2 flex justify-end gap-1">
               <Button size="icon-sm" variant="outline" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label={sf(t, "earlier")}><ArrowUp /></Button>
               <Button size="icon-sm" variant="outline" disabled={busy || i === images.length - 1} onClick={() => move(i, 1)} aria-label={sf(t, "later")}><ArrowDown /></Button>
-              <Button size="icon-sm" variant="destructive" disabled={busy} onClick={() => window.confirm(sf(t, "removeConfirm")) && run(() => api.delete(`/admin/features/${img._id}`), sf(t, "imageRemoved"))} aria-label={t("admin.upload.remove")}><Trash2 /></Button>
+              <Button size="icon-sm" variant="destructive" disabled={busy} onClick={() => removeImage(img)} aria-label={t("admin.upload.remove")}><Trash2 /></Button>
             </div>
           </div>
         ))}

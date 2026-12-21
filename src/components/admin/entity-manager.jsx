@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, EyeOff, Inbox, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Inbox, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,6 +19,7 @@ import { useQuery, invalidateQueries } from "@/hooks/use-query";
 import { ensureStorefront } from "@/store/storefront-slice";
 import { useDispatch } from "react-redux";
 import { useT } from "@/i18n";
+import { useConfirm } from "@/components/common/confirm-dialog";
 
 /**
  * Generic admin CRUD screen driven by a config object. It replaces four
@@ -130,6 +131,7 @@ function EntityManager({ config }) {
   const { toast } = useToast();
   const { t } = useT();
   const addLabel = `${t("common.add")} ${config.singular}`;
+  const confirm = useConfirm();
   const dispatch = useDispatch();
   const { data, isLoading, refetch } = useQuery(config.endpoint, { staleTime: 0 });
   const items = data?.data || [];
@@ -142,24 +144,24 @@ function EntityManager({ config }) {
   };
 
   const toggle = async (item) => {
+    const enabling = !item.isActive;
+    const ok = await confirm({
+      title: t(enabling ? "admin.entity.enableTitle" : "admin.entity.disableTitle", { item: config.singular }),
+      description: t(enabling ? "admin.entity.enableText" : "admin.entity.disableText"),
+      confirmLabel: t(enabling ? "admin.entity.enable" : "admin.entity.disable"),
+      tone: enabling ? "default" : "warning",
+    });
+    if (!ok) return;
     try {
-      await api.patch(`${config.endpoint}/${item._id}/toggle`);
+      // Send the wanted state so a double click can't flip it back.
+      await api.patch(`${config.endpoint}/${item._id}/toggle`, { isActive: !item.isActive });
+      toast({ title: item.isActive ? t("admin.entity.disabled") : t("admin.entity.enabled") });
       afterChange();
     } catch (error) {
       toast({ title: t("common.couldntUpdate"), description: getErrorMessage(error), variant: "destructive" });
     }
   };
 
-  const remove = async (item) => {
-    if (!window.confirm(t("admin.entity.deleteConfirm"))) return;
-    try {
-      await api.delete(`${config.endpoint}/${item._id}`);
-      toast({ title: t("common.deleted") });
-      afterChange();
-    } catch (error) {
-      toast({ title: t("common.couldntDelete"), description: getErrorMessage(error), variant: "destructive" });
-    }
-  };
 
   return (
     <div className="clay p-4 sm:p-5">
@@ -193,11 +195,10 @@ function EntityManager({ config }) {
                 </TableCell>
                 <TableCell className="text-end">
                   <div className="flex justify-end gap-1">
-                    <Button size="icon-sm" variant="ghost" aria-label={item.isActive ? t("admin.entity.hide") : t("admin.entity.show")} onClick={() => toggle(item)}>
+                    <Button size="icon-sm" variant="ghost" aria-label={item.isActive ? t("admin.entity.hide") : t("admin.entity.show")} title={item.isActive ? t("admin.entity.hide") : t("admin.entity.show")} onClick={() => toggle(item)}>
                       {item.isActive ? <EyeOff /> : <Eye />}
                     </Button>
                     <Button size="icon-sm" variant="ghost" aria-label={t("common.edit")} onClick={() => setEditing(item)}><Pencil /></Button>
-                    <Button size="icon-sm" variant="ghost" className="text-destructive" aria-label={t("common.delete")} onClick={() => remove(item)}><Trash2 /></Button>
                   </div>
                 </TableCell>
               </TableRow>

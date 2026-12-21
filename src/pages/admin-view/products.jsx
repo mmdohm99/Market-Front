@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Package, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Package, Pencil, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,6 +23,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { getProductImages, buildProductImagePayload } from "@/lib/product-images";
 import { LOW_STOCK_THRESHOLD, SORT_OPTIONS } from "@/lib/constants";
 import { useT } from "@/i18n";
+import { useConfirm } from "@/components/common/confirm-dialog";
 
 const emptyProduct = { title: "", description: "", category: "", brand: "", price: "", salePrice: "", totalStock: "", images: [] };
 
@@ -145,31 +146,49 @@ function AdminProducts() {
   const { toast } = useToast();
   const { t } = useT();
   const p = (key, vars) => t(`admin.products.${key}`, vars);
+  const confirm = useConfirm();
   const [searchParams, setSearchParams] = useSearchParams();
   const stock = searchParams.get("stock") || "all";
+  const [status, setStatus] = useState("all");
+  const [busyId, setBusyId] = useState(null);
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState("newest");
   const [search, setSearch] = useState("");
   const term = useDebounce(search.trim(), 350);
   const [editing, setEditing] = useState(null);
 
-  useEffect(() => setPage(1), [term, stock, sortBy]);
+  useEffect(() => setPage(1), [term, stock, sortBy, status]);
 
   const { data, isLoading, isFetching, refetch } = useQuery("/admin/products/get", {
-    params: { page, limit: 20, keyword: term || undefined, sortBy, stock: stock === "all" ? undefined : stock },
+    params: { page, limit: 20, keyword: term || undefined, sortBy, stock: stock === "all" ? undefined : stock, status: status === "all" ? undefined : status },
     staleTime: 10_000,
   });
   const products = data?.data || [];
 
-  const remove = async (product) => {
-    if (!window.confirm(p("deleteConfirm", { title: product.title }))) return;
+  const afterChange = () => {
+    invalidateQueries("/shop/products");
+    invalidateQueries("/admin/dashboard");
+    refetch();
+  };
+
+  // Enable / disable: a disabled product stays in the admin but is hidden from the store.
+  const setActive = async (product, isActive) => {
+    const ok = await confirm({
+      title: p(isActive ? "enableTitle" : "disableTitle", { title: product.title }),
+      description: p(isActive ? "enableText" : "disableText"),
+      confirmLabel: p(isActive ? "enable" : "disable"),
+      tone: isActive ? "default" : "warning",
+    });
+    if (!ok) return;
+    setBusyId(product._id);
     try {
-      await api.delete(`/admin/products/delete/${product._id}`);
-      toast({ title: p("deleted") });
-      invalidateQueries("/shop/products");
-      refetch();
+      await api.patch(`/admin/products/status/${product._id}`, { isActive });
+      toast({ title: isActive ? p("enabled") : p("disabled") });
+      afterChange();
     } catch (error) {
-      toast({ title: t("common.couldntDelete"), description: getErrorMessage(error), variant: "destructive" });
+      toast({ title: t("common.couldntUpdate"), description: getErrorMessage(error), variant: "destructive" });
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -195,6 +214,14 @@ function AdminProducts() {
               <SelectItem value="out">{p("out")}</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger className="md:w-44" aria-label={p("statusFilter")}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{p("allStatus")}</SelectItem>
+              <SelectItem value="active">{p("active")}</SelectItem>
+              <SelectItem value="inactive">{p("inactive")}</SelectItem>
+            </SelectContent>
+          </Select>
           <Select value={sortBy} onValueChange={setSortBy}>
             <SelectTrigger className="md:w-52" aria-label={p("sortLabel")}><SelectValue /></SelectTrigger>
             <SelectContent>{SORT_OPTIONS.map((id) => <SelectItem key={id} value={id}>{t(`sort.${id}`)}</SelectItem>)}</SelectContent>
@@ -215,6 +242,7 @@ function AdminProducts() {
                   <TableHead>{p("price")}</TableHead>
                   <TableHead>{p("stock")}</TableHead>
                   <TableHead className="hidden lg:table-cell">{p("sold")}</TableHead>
+                  <TableHead>{p("status")}</TableHead>
                   <TableHead className="text-end">{p("actions")}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -231,10 +259,26 @@ function AdminProducts() {
                     <TableCell><Price price={product.price} salePrice={product.salePrice} size="sm" /></TableCell>
                     <TableCell><StockBadge stock={product.totalStock} /></TableCell>
                     <TableCell className="hidden tabular-nums lg:table-cell">{product.soldCount || 0}</TableCell>
+                    <TableCell>
+                      {product.isActive !== false ? (
+                        <Badge variant="success"><Eye className="h-3 w-3" /> {p("active")}</Badge>
+                      ) : (
+                        <Badge variant="muted"><EyeOff className="h-3 w-3" /> {p("inactive")}</Badge>
+                      )}
+                    </TableCell>
                     <TableCell className="text-end">
                       <div className="flex justify-end gap-1">
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          disabled={busyId === product._id}
+                          aria-label={`${product.isActive !== false ? p("disable") : p("enable")} ${product.title}`}
+                          title={product.isActive !== false ? p("disable") : p("enable")}
+                          onClick={() => setActive(product, product.isActive === false)}
+                        >
+                          {product.isActive !== false ? <EyeOff /> : <Eye />}
+                        </Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`${t("common.edit")} ${product.title}`} onClick={() => setEditing(product)}><Pencil /></Button>
-                        <Button size="icon-sm" variant="ghost" className="text-destructive" aria-label={`${t("common.delete")} ${product.title}`} onClick={() => remove(product)}><Trash2 /></Button>
                       </div>
                     </TableCell>
                   </TableRow>

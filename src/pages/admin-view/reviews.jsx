@@ -14,11 +14,13 @@ import { api, getErrorMessage } from "@/api/client";
 import { useQuery, invalidateQueries } from "@/hooks/use-query";
 import { formatDate } from "@/lib/format";
 import { useT } from "@/i18n";
+import { useConfirm } from "@/components/common/confirm-dialog";
 
 function AdminReviews() {
   const { toast } = useToast();
   const { t } = useT();
   const r = (key) => t(`admin.reviews.${key}`);
+  const confirm = useConfirm();
   const ratings = [{ id: "", label: r("all") }, ...[5, 4, 3, 2, 1].map((n) => ({ id: String(n), label: `${n}★` }))];
   const [page, setPage] = useState(1);
   const [rating, setRating] = useState("");
@@ -26,7 +28,8 @@ function AdminReviews() {
   const reviews = data?.data || [];
 
   const remove = async (review) => {
-    if (!window.confirm(r("deleteConfirm"))) return;
+    const ok = await confirm({ title: r("deleteTitle"), description: r("deleteConfirm"), confirmLabel: t("common.delete"), tone: "danger" });
+    if (!ok) return;
     try {
       await api.delete(`/admin/reviews/${review._id}`);
       toast({ title: r("deleted") });

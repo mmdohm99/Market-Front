@@ -18,6 +18,7 @@ import { api, getErrorMessage } from "@/api/client";
 import { useQuery } from "@/hooks/use-query";
 import { formatDate, formatPrice, shortId } from "@/lib/format";
 import { useT } from "@/i18n";
+import { useConfirm } from "@/components/common/confirm-dialog";
 
 function OrdersTab() {
   const { t } = useT();
@@ -80,6 +81,7 @@ const emptyAddress = { address: "", city: "", phone: "", pincode: "", notes: "" 
 function AddressesTab() {
   const { toast } = useToast();
   const { t } = useT();
+  const confirm = useConfirm();
   const { data, isLoading, refetch } = useQuery("/shop/address/get");
   const addresses = data?.data || [];
   const [editing, setEditing] = useState(null); // null | "new" | address
@@ -109,7 +111,8 @@ function AddressesTab() {
   };
 
   const remove = async (address) => {
-    if (!window.confirm(t("account.deleteConfirm"))) return;
+    const ok = await confirm({ title: t("account.deleteConfirm"), confirmLabel: t("common.delete"), tone: "danger" });
+    if (!ok) return;
     try {
       await api.delete(`/shop/address/delete/${address._id}`);
       refetch();
