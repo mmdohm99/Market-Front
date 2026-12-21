@@ -63,6 +63,41 @@
     direction: ltr;
     unicode-bidi: isolate;
   }
+  /* ---------- Scrollbars (whole app: page, drawers, dialogs, admin tables) ----------
+     A slim rose pill floating on a clear track. The transparent border + padding-box
+     clip makes the thumb look thin, and it fills out on hover so it's easy to grab. */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3.5px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+    background-color: hsl(var(--primary) / 0.35);
+    background-image: linear-gradient(180deg, hsl(var(--primary) / 0.2), hsl(var(--primary) / 0.45));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 2.5px;
+    background-color: hsl(var(--primary) / 0.6);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: hsl(var(--primary) / 0.8);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  /* Firefox has no pill styling: a thin rose thumb is the closest match.
+     (Kept out of Chrome on purpose: setting these there would switch off the pill above.) */
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--primary) / 0.45) transparent;
+    }
+  }
   ::selection {
     background: hsl(var(--primary) / 0.25);
   }
