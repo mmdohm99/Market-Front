@@ -68,7 +68,7 @@ function Hero({ slides = [] }) {
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-clay sm:aspect-square lg:aspect-[4/5]">
             {count === 0 ? (
               <div className="grid h-full place-items-center bg-gradient-to-br from-tint-pink via-tint-peach to-tint-lilac">
-                <span className="font-heading text-7xl font-bold text-primary/30 animate-float">N</span>
+                <img src="/nodum-mark.png" alt="" width={334} height={190} className="h-auto w-48 animate-float select-none opacity-40" draggable={false} />
               </div>
             ) : (
               slides.map((slide, i) => (

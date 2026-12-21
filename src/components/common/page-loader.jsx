@@ -18,8 +18,8 @@ function PageLoader({ fullScreen = true }) {
           <div className="relative grid h-24 w-24 place-items-center">
             <span className="absolute inset-0 animate-blob-morph bg-gradient-to-br from-tint-pink via-tint-peach to-tint-lilac shadow-clay" />
             <span className="absolute inset-3 animate-ping rounded-full bg-primary/10" />
-            <span className="relative grid h-14 w-14 animate-float place-items-center rounded-[1.2rem] bg-brand font-heading text-2xl font-bold text-primary-foreground shadow-clay-primary">
-              N
+            <span className="relative grid h-14 w-[4.75rem] animate-float place-items-center rounded-[1.2rem] bg-card shadow-clay">
+              <img src="/nodum-mark.png" alt="" width={334} height={190} className="h-auto w-14 select-none" draggable={false} />
             </span>
           </div>
           {fullScreen && (

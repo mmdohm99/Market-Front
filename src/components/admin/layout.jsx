@@ -59,7 +59,7 @@ function Sidebar({ onNavigate }) {
       <span aria-hidden className={cn(indicatorClass, "rounded-2xl bg-card shadow-clay-sm")} style={style} />
 
       <Link to="/admin/dashboard" onClick={onNavigate} className="relative z-10 flex items-center gap-3 px-2">
-        <span className="grid h-10 w-10 place-items-center rounded-[0.9rem] bg-primary bg-brand-button font-heading text-xl font-bold text-primary-foreground shadow-clay-primary">N</span>
+        <img src="/nodum-mark.png" alt="" width={334} height={190} className="h-10 w-auto shrink-0 select-none" draggable={false} />
         <span className="leading-tight">
           <span className="block font-heading text-lg font-bold">Nodum</span>
           <span className="block text-xs font-semibold text-muted-foreground">{t("admin.studio")}</span>

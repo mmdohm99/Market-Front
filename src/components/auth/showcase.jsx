@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
 import SmartImage from "@/components/common/smart-image";
-import Price from "@/components/common/price";
 import { useQuery } from "@/hooks/use-query";
 import { cn } from "@/lib/utils";
 
@@ -24,10 +23,6 @@ function ProductTile({ product }) {
   return (
     <div className="rounded-[1.6rem] bg-card/95 p-2 shadow-clay">
       <SmartImage src={product.image} alt="" width={320} className="aspect-[4/5] rounded-[1.2rem]" />
-      <div className="px-1.5 pb-1 pt-2.5">
-        <p className="truncate text-sm font-semibold">{product.title}</p>
-        <Price price={product.price} salePrice={product.salePrice} size="sm" className="text-primary" />
-      </div>
     </div>
   );
 }
@@ -42,10 +37,6 @@ function PlaceholderTile({ tint, delay }) {
           className="absolute inset-0 animate-shimmer bg-gradient-to-r from-transparent via-card/45 to-transparent bg-[length:200%_100%]"
           style={{ animationDuration: "2.8s", animationDelay: delay }}
         />
-      </div>
-      <div className="space-y-1.5 px-1.5 pb-2 pt-3">
-        <div className="h-2.5 w-3/4 rounded-full bg-muted" />
-        <div className="h-2.5 w-1/3 rounded-full bg-primary/20" />
       </div>
     </div>
   );
